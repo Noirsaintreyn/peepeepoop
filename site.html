@@ -130,6 +130,21 @@ body{background:transparent}html{background:#0a0e1a}
 .lerr{min-height:18px;font-size:12px;color:#f09a9a}
 nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-height:40px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-2);text-decoration:none}
 @media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.holds{grid-template-columns:repeat(3,minmax(0,1fr))}.hwrap,main{padding-left:16px;padding-right:16px}.ph h1{font-size:40px}.chartbox{height:420px}}
+.sec-blk{border-top:1px solid var(--line);padding-top:18px;margin-top:22px}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 18px;margin-bottom:10px}
+.sec-name{font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;color:var(--gold)}
+.rg-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:12px 0 18px}.rg-tile{border:1px solid var(--line);background:var(--panel);padding:9px 11px;display:flex;flex-direction:column;gap:3px}
+.rg-tile i{font-style:normal;font-size:11px;color:var(--muted);letter-spacing:.04em}.rg-tile b{font-size:16px;color:var(--ink);font-weight:600}.rg-tile span{font-size:11px}
+.rg-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}.rg-chart{margin:0}.rg-chart figcaption{display:flex;flex-direction:column;gap:2px;margin-bottom:4px}.rg-chart figcaption b{font-size:13px;color:var(--ink);font-weight:600}.rg-chart figcaption span{font-size:11px;color:var(--muted)}.rg-chart svg{width:100%;height:auto;display:block}
+.wire .wire-head{font-size:28px;line-height:1.2;margin:0 0 8px;color:#ece6d4;font-weight:600}.wire .wire-dek{font-size:14px;color:var(--gold);margin:0 0 14px;letter-spacing:.02em}
+.wire .wire-dl{font-weight:700;letter-spacing:.04em;color:#ece6d4}.wire p{font-size:15px;line-height:1.62}.wire h3{margin:24px 0 8px}
+@media (max-width:640px){.wire .wire-head{font-size:22px}}
+.nw-h{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 12px}.nw-t a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}.nw-t a:hover{color:var(--gold)}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border:1px solid var(--line);margin:0 4px 2px 0;white-space:nowrap}.tag.bad{color:var(--dn);border-color:rgba(235,87,87,.4)}.tag.good{color:var(--up);border-color:rgba(111,207,151,.4)}.tag.gold{color:var(--gold);border-color:rgba(201,162,39,.4)}
+.vb{font-size:12px;letter-spacing:.04em}.vb.bull{color:var(--up)}.vb.bear{color:var(--dn)}
+#nav{overflow-x:auto;scrollbar-width:none}#nav::-webkit-scrollbar{display:none}
+.essay p.sub,.essay p.note,.essay .sec-blk p.sub{font-size:13px!important;line-height:1.55;text-align:left;color:var(--muted)}
+@media (max-width:700px){#nav{flex-wrap:nowrap;white-space:nowrap;justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -146,9 +161,12 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
 <div class="hwrap">
 <div class="brand">L'Argent Parle</div>
 <nav aria-label="Main" id="nav">
-<button data-tab="analysis">Daily Analysis</button>
+<button data-tab="analysis">Market Outlook</button>
 <button data-tab="screener">Screener</button>
-<button data-tab="small">Small Cap Book</button>
+<button data-tab="ng">Neg Gamma</button>
+<button data-tab="small">Small Caps</button>
+<button data-tab="macro">Macro</button>
+<button data-tab="news">News &amp; Events</button>
 <button data-tab="charts">Charts</button>
 <button data-tab="history">History</button>
 <button data-tab="backtest">Backtest</button>
@@ -188,6 +206,7 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
 
 <!-- DAILY ANALYSIS -->
 <section id="tab-analysis" hidden>
+<div class="note-wrap" id="outWrap"></div>
 <div class="note-wrap tnr" id="anWrap"><div class="empty">Loading…</div></div>
 </section>
 
@@ -195,6 +214,15 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
 <section id="tab-small" hidden>
 <div id="smWrap"><div class="empty">Loading…</div></div>
 </section>
+
+<!-- NEG GAMMA (Dec 17 2026: the options-model screener: NEG gamma, P/C volume, skew, charm) -->
+<section id="tab-ng" hidden><div id="ngWrap"><div class="empty">Loading…</div></div></section>
+
+<!-- MACRO (Dec 17 2026: the regime board: grade, market state, history charts) -->
+<section id="tab-macro" hidden><div class="note-wrap" id="mcWrap"><div class="empty">Loading…</div></div></section>
+
+<!-- NEWS & EVENTS (Dec 17 2026: Helious / Yahoo headlines, 8-Ks, calendar, earnings) -->
+<section id="tab-news" hidden><div id="nwWrap"><div class="empty">Loading…</div></div></section>
 
 <!-- CHARTS -->
 <section id="tab-charts" hidden>
@@ -262,6 +290,13 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
 </tbody></table>
 <p class="note">Backtest, daily mark-to-market, 6 slots (16.7% each), sticky 1h stop, no new entries while the book is more than 8% below its 20-day high or from 2pm to the close, 2 bp per trade. Benchmarks through Sep 25, 2026. Point-in-time universe: only names that were in the S&amp;P 500 then, with the options ratio known then (3,720 trades, delisted names included). The rules were still chosen on this data, so expect less live.</p>
 </div>
+<div class="tiles" id="smBtTiles"></div>
+<div class="panel">
+<div class="ptop"><h2>Small caps vs IWM · growth of $1 · log scale</h2><div class="legend"><span><i style="background:var(--gold)"></i>Sub-$5 book <b id="smB"></b></span><span><i style="background:#8d96a8"></i>IWM <b id="smI"></b></span></div></div>
+<div class="lc" style="height:340px"><canvas id="smBtChart" aria-label="Sub-$5 daily-flip book versus IWM, growth of $1, log scale" role="img"></canvas></div>
+<div class="scroll" id="smBtEras"></div>
+<p class="note" id="smBtNote"></p>
+</div>
 </div>
 </section>
 </main>
@@ -296,16 +331,20 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
   $('logoutBtn').addEventListener('click', function () { fetchRetry('/api/logout', { method: 'POST' }, 1).catch(function () {}).then(showLogin); });
 
   // ---------------------------------------------------------------- tabs
-  var TITLES = { screener: ['Screener', 'Vector flips on the names the options market is watching.'], analysis: ['Daily Analysis', 'Written before the open; each expected range moves with the session.'], small: ['Small Cap Book', 'The sub-$5 daily-flip book from Discord: what it holds, how each position is doing, and every closed trade.'],
+  var TITLES = { screener: ['Screener', 'Vector flips on the names the options market is watching.'], analysis: ['Market Outlook', 'The 09:00 report: markets, macro, the calendar and our books, then the day\u2019s expected ranges.'], small: ['Small Caps', 'The sub-$5 daily-flip book from Discord: what it holds, how each position is doing, and every closed trade.'], ng: ['Neg Gamma', 'Options-model screener: dealer gamma, put/call volume, skew and charm on the options-ratio names, with the vector state.'], macro: ['Macro', 'Large-cap grade, market state and what history says for today\u2019s state.'], news: ['News & Events', 'Headlines for the names we hold or watch, 8-K filings, the economic calendar and earnings dates.'],
     charts: ['Charts', 'Vector, THOD / TLOD and quantile bands, each on its own timeframe.'], history: ['History', 'Every live trade, at the rule’s fills.'], backtest: ['Backtest', 'The screener against the indexes, 2019 – 2026.'] };
   var tab = 'screener';
   function setTab(t) {
     tab = t; try { localStorage.setItem('lap_tab', t); } catch (e) {}
     document.querySelectorAll('#nav button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false'); });
+    var ab = document.querySelector('#nav button[data-tab="' + t + '"]'), nv = $('nav'); if (ab && nv && nv.scrollWidth > nv.clientWidth) nv.scrollLeft = ab.offsetLeft - (nv.clientWidth - ab.offsetWidth) / 2;
     Object.keys(TITLES).forEach(function (k) { $('tab-' + k).hidden = k !== t; });
     $('title').textContent = TITLES[t][0]; $('subtitle').textContent = TITLES[t][1];
     if (t === 'backtest') drawStatic();
     if (t === 'small') renderSmall(SNAPS);
+    if (t === 'ng') renderNG(SNAPS);
+    if (t === 'macro') renderMacro(SNAPS);
+    if (t === 'news') renderNews(SNAPS);
     if (t === 'history') drawHist();
     if (t === 'charts') { if (!CH.data) loadChart(); else draw(); }
   }
@@ -333,6 +372,7 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
       return '<tr><td><button class="tk" data-tk="' + esc(p.base) + '">' + esc(p.name) + '</button>' + (p.selling ? ' <span class="dn" style="font-size:11px;letter-spacing:.08em">SELL SIGNAL · OUT AT THIS BAR&rsquo;S OPEN</span>' : '') + '</td><td>' + esc(p.entry) + '</td><td class="' + (lockd ? 'inprof' : 'dn') + '"' + (lockd ? ' title="stop is above entry: profit locked"' : '') + '>' + esc(p.stop) + '</td><td>' + esc(p.last) + (p.ext != null && !p.selling ? '<br><small style="color:var(--muted)">' + esc(p.ext_lab) + ' ' + esc(p.ext) + '</small>' : '') + '</td><td class="r ' + cls(p.pnl) + '" style="font-weight:600">' + pct(p.pnl) + (p.ext != null && !p.selling ? '<br><small class="' + cls(p.ext_pnl) + '" style="font-weight:400">' + pct(p.ext_pnl) + '</small>' : '') + '</td><td class="r">' + pct(p.peak) + '</td></tr>';
     }).join('');
     SNAPS = S; try { renderSmall(S); } catch (ex) { console.log(ex); }
+    [renderOutlook, renderNG, renderMacro, renderNews].forEach(function (f) { try { f(S); } catch (ex) { console.log(ex); } });
     var G = S.signals || [];
     $('sigList').innerHTML = G.length ? G.map(function (s) {
       return '<div class="sig"><span class="t">' + esc(s.time) + '</span><span class="a ' + (s.action === 'BUY' ? 'up' : 'dn') + '">' + esc(s.action) + '</span><span class="n">' + esc(s.ticker) + '</span><span>' + esc(s.price) + (s.grade ? ' <small class="' + (s.grade === 'A+' || s.grade === 'HIGH' ? 'up' : s.grade === 'LOW' ? 'dn' : '') + '" title="' + (s.grade === 'A+' ? 'Grade A+: flipped up while SPY is in a downtrend - the best entries historically. ' : '') + 'Context only, every signal is taken at the same size">' + esc(s.grade) + '</small>' : '') + '</span><span class="x">' + (s.pnl == null ? '' : pct(s.pnl)) + '</span></div>';
@@ -577,10 +617,133 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
   function drawStatic() {
     if (!ST) return;
     var S = ST.series;
+    if (tab === 'backtest' && S && S.small) {
+      var M = S.small; lineChart($('smBtChart'), [{ d: M.d, v: M.iwmq, c: '#8d96a8', w: 1.6 }, { d: M.d, v: M.b, c: '#c9a227', w: 2.2 }], true, [1, 2, 4, 8, 16, 32]);
+      $('smB').textContent = M.b[M.b.length - 1].toFixed(1) + 'x'; $('smI').textContent = M.iwmq[M.iwmq.length - 1].toFixed(1) + 'x';
+      $('smBtTiles').innerHTML = tile('Small caps, a year', pct(M.book.cagr * 100), 'IWM ' + pct(M.iwm.cagr * 100) + ' · since ' + M.start.slice(0, 4), 'up') + tile('Max drawdown', pct(M.book.mdd * 100, 0), 'IWM ' + pct(M.iwm.mdd * 100, 0)) +
+        tile('Sharpe', M.book.sharpe.toFixed(2), 'IWM ' + M.iwm.sharpe.toFixed(2)) + tile('Trades', String(M.trades), Math.round(M.win * 100) + '% winners · median ' + pct(M.med * 100) + ' · best tenth ' + pct(M.best_decile * 100), 'gold');
+      $('smBtEras').innerHTML = '<table style="min-width:520px"><thead><tr><th>A year</th>' + Object.keys(M.eras).map(function (k) { return '<th class="r">' + esc(k) + '</th>'; }).join('') + '</tr></thead><tbody><tr><td class="gold" style="font-weight:600">Sub-$5 book</td>' +
+        Object.keys(M.eras).map(function (k) { return '<td class="r">' + pct(M.eras[k].book * 100) + '</td>'; }).join('') + '</tr><tr><td style="color:var(--ink)">IWM</td>' + Object.keys(M.eras).map(function (k) { return '<td class="r">' + pct(M.eras[k].iwm * 100) + '</td>'; }).join('') + '</tr></tbody></table>';
+      $('smBtNote').textContent = M.note + ' Correlation to IWM ' + M.corr.toFixed(2) + '; average hold ' + M.hold + ' days.';
+    }
     if (tab === 'backtest' && S) {
       lineChart($('btChart'), [{ d: S.scr.d, v: S.scr.spy, c: '#8d96a8', w: 1.6 }, { d: S.scr.d, v: S.scr.qqq, c: '#5fb3a1', w: 1.6 }, { d: S.scr.d, v: S.scr.b, c: '#c9a227', w: 2.2 }], true, [1, 2, 4, 8, 16]);
       var L = function (a) { return a[a.length - 1].toFixed(1) + 'x'; }; $('btB').textContent = L(S.scr.b); $('btQ').textContent = L(S.scr.qqq); $('btS').textContent = L(S.scr.spy);
     }
+  }
+  function renderArticle(W) {                            // Dec 17 2026: wire-service news report (market_news.article)
+    if (!W || !W.headline) return '';
+    var h = '<article class="essay wire"><h2 class="wire-head">' + esc(W.headline) + '</h2>' + (W.dek ? '<p class="wire-dek">' + esc(W.dek) + '</p>' : '') +
+      '<p class="dropcap"><span class="wire-dl">' + esc(W.dateline || '') + '</span> ' + esc(W.lede || '') + '</p>';
+    (W.sections || []).forEach(function (s) {
+      h += '<h3>' + esc(s.title) + '</h3>' + (s.paras || []).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+    });
+    return h + '<p class="note">Context, not a signal: rules decide every buy and sell. History figures come from the research ledger (757-758) and update when the tables do.</p></article>';
+  }
+  function svgBars(title, sub, labels, vals, cur, fmt, notes) {          // Dec 17 2026: one-series bars, today's state in gold, native tooltips
+    var W = 340, H = 220, L = 8, R = 8, T = 22, Bm = 50, n = vals.length, bw = (W - L - R) / n;
+    var v = vals.map(function (x) { return x == null ? null : +x; }), ok = v.filter(function (x) { return x != null; });
+    if (!ok.length) return '';
+    var hi = Math.max.apply(null, ok.concat([0])), lo = Math.min.apply(null, ok.concat([0])), pad = (hi - lo) * 0.22 || 1; hi += pad; lo -= (lo < 0 ? pad : 0);
+    var y = function (z) { return T + (hi - z) / (hi - lo) * (H - T - Bm); }, y0 = y(0);
+    var g = '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y0 + '" y2="' + y0 + '" stroke="#9a9890" stroke-width="1"/>';
+    v.forEach(function (z, i) {
+      if (z == null) return; var x = L + i * bw + bw * 0.19, w = bw * 0.62, top = Math.min(y(z), y0), h = Math.max(Math.abs(y(z) - y0), 1.5), c = i === cur ? '#c9a227' : '#3a4256', ls = String(labels[i]).split('\n');
+      var op = notes && notes[i] && notes[i].indexOf('thin') >= 0 ? ' fill-opacity=".45"' : '';
+      g += '<rect x="' + x + '" y="' + top + '" width="' + w + '" height="' + h + '" rx="2" fill="' + c + '"' + op + '><title>' + esc(ls.join(' ')) + ': ' + fmt(z) + (notes && notes[i] ? ' (' + esc(notes[i]) + ')' : '') + '</title></rect>';
+      g += '<text x="' + (x + w / 2) + '" y="' + (z >= 0 ? top - 5 : top + h + 12) + '" text-anchor="middle" font-size="11" fill="' + (i === cur ? '#e8e6e3' : '#9a9890') + '">' + fmt(z) + '</text>';
+      ls.forEach(function (t, j) { g += '<text x="' + (x + w / 2) + '" y="' + (H - Bm + 16 + j * 13) + '" text-anchor="middle" font-size="11" fill="#e8e6e3">' + esc(t) + '</text>'; });
+      if (notes && notes[i]) g += '<text x="' + (x + w / 2) + '" y="' + (H - Bm + 16 + ls.length * 13) + '" text-anchor="middle" font-size="10" fill="#9a9890">' + esc(notes[i]) + '</text>';
+    });
+    return '<figure class="rg-chart"><figcaption><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></figcaption><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '">' + g + '</svg></figure>';
+  }
+  function renderRegime(W) {
+    var O = W && W.overlay; if (!O || !O.ok) return '';
+    var T = O.tables || {}, f2p = function (z) { return (z > 0 ? '+' : z < 0 ? '−' : '') + Math.abs(z).toFixed(2) + '%'; }, f1p = function (z) { return (z > 0 ? '+' : z < 0 ? '−' : '') + Math.abs(z).toFixed(1) + '%'; };
+    var tl = [['Large-cap grade', O.grade + '/4', O.grade >= 2], ['SPY daily vector', O.spybull ? 'bull' : 'bear', !!O.spybull], ['VIX vs 20d avg', O.vix.toFixed(1) + ' / ' + O.vix20.toFixed(1), !!O.vixcalm]];
+    if (O.disp_low != null) tl.push(['Dispersion', O.disp_low ? 'low' : 'high', !!O.disp_low]);
+    if (O.hyief != null) tl.push(['Credit (HYG vs IEF, 1m)', f1p(O.hyief), O.hyief > 0]);
+    if (O.har_relief != null) tl.push(['Vol state (QQQ HAR)', O.har_relief ? 'relief' : 'no relief', !!O.har_relief]);
+    tl.push(['Macro intensity', O.intensity + '/4', O.intensity <= 2], ['Growth', O.growth_slow ? 'slowing' : 'steady', !O.growth_slow], ['Energy-led inflation', O.inflrisk ? 'on' : 'off', !O.inflrisk]);
+    if (O.isi != null) tl.push(['Inflation surprises', (O.isi > 0 ? 'hot ' : 'cool ') + '(' + O.isi.toFixed(1) + ')', O.isi <= 0]);
+    if (O.breadth != null) tl.push(['S&P breadth', Math.round(O.breadth * 100) + '% (' + (O.breadth_low ? 'low' : 'high') + ')', !!O.breadth_low]);
+    tl.push(['High-prob warning', O.both ? 'ON' : 'off', !O.both]);
+    var h = '<div class="essay"><h3>Regime board</h3><p class="sub">Each tile says whether that read is helping today. The charts show what history says, with today’s state in gold. Context, not a signal.</p><div class="rg-tiles">' +
+      tl.map(function (t) { return '<div class="rg-tile"><i>' + esc(t[0]) + '</i><b>' + esc(t[1]) + '</b><span class="' + (t[2] ? 'up' : 'dn') + '">' + (t[2] ? '✓ helping' : '✗ not helping') + '</span></div>'; }).join('') + '</div><div class="rg-charts">';
+    var g = T.grade || {}, ks = ['0', '1', '2', '3', '4'];
+    var gw = T.grade_win || {};
+    if (T.grade) h += svgBars('Large-cap trades by grade', 'avg trade the live book took, since 2019. 2, 3 and 4 trade alike; 0-1 is the weak zone', ks.map(function (k) { return k + '/4' + (gw[k] ? '\n' + gw[k][0] + '% win' : ''); }), ks.map(function (k) { return g[k] ? g[k][0] : null; }), O.grade, f2p, ks.map(function (k) { return gw[k] ? 'n ' + gw[k][1].toLocaleString() : ''; }));
+    var it = T.intensity || {};
+    if (T.intensity) h += svgBars('S&P 500, next 3 months, by macro intensity', 'avg return since 2009; days in each state below (thin = under 100 days)', ks.map(function (k) { return k + '/4'; }), ks.map(function (k) { return it[k] ? it[k].spy63 : null; }), O.intensity, f1p, ks.map(function (k) { return it[k] ? it[k].days + 'd' + (it[k].days < 100 ? ' · thin' : '') : ''; }));
+    (W.events || []).forEach(function (e) {
+      var cur = -1; e.cells.forEach(function (c, i) { if (c.cur) cur = i; });
+      h += svgBars(e.tk + ' into earnings (' + (e.short || e.when) + ')', 'above the 15m vector, held to the vector exit; both = 1h + 4h bull' + (e.implied ? ' · options ±' + e.implied.toFixed(1) + '%' : ''), e.cells.map(function (c) { return 'g' + c.k.split(' · ')[0] + (c.k.indexOf('bull') > 0 ? '\nboth' : '\nmixed'); }),
+        e.cells.map(function (c) { return c.hold == null ? null : c.hold * 100; }), cur, f1p, e.cells.map(function (c) { return 'n ' + c.n; }));
+    });
+    if (T.breadth && !(W.events || []).length) { var b = T.breadth; h += svgBars('High-prob picks in LOW breadth, by era', 'avg net per pick when S&P breadth is below its 1y median (high breadth: ' + b.high.map(function (z) { return f1p(z); }).join(' / ') + ')', b.eras, b.low, O.breadth_low ? b.eras.length - 1 : -1, f1p); }
+    return h + '</div><p class="note">Earnings chart labels: g = grade; both = the hourly and 4-hour vectors are both bull, mixed = they are not. Large-cap reads: grade, dispersion, credit, vol state. High-prob reads: the warning, inflation surprises, breadth.</p></div>';
+  }
+  function renderBooks(B) {                              // Dec 17 2026: the three books side by side (market_news.books_snapshot)
+    if (!B) return '';
+    var row = function (z) { return '<tr><td>' + esc(z.tk) + '</td><td class="r">' + (z.entry == null ? '' : Number(z.entry).toFixed(2)) + '</td><td class="r">' + (z.last == null ? '–' : Number(z.last).toFixed(2)) + '</td><td class="r ' + cls(z.pnl) + '">' + (z.pnl == null ? '–' : pct(z.pnl)) + '</td></tr>'; };
+    var h = '<div class="essay"><h3>The books</h3>';
+    ['large', 'highprob', 'small'].forEach(function (k) {
+      var b = B[k]; if (!b) return; var c = b.closed || {}, op = b.open || [];
+      h += '<div class="sec-blk"><div class="sec-head"><span class="sec-name">' + esc(b.name) + '</span><span class="sub">' + op.length + (b.slots ? ' of ' + b.slots : '') + ' open' +
+        (b.open_book != null ? ' · open P&amp;L ' + pct(b.open_book) + ' of the book' : '') + (k === 'large' && b.book != null ? ' · book ' + pct(b.book) + ' since ' + esc(b.since || '') + (b.qqq != null ? ' (QQQ ' + pct(b.qqq) + ')' : '') : '') + '</span></div>';
+      if (op.length) h += '<div class="scroll"><table class="mini"><thead><tr><th>Stock</th><th class="r">Entry</th><th class="r">Last</th><th class="r">P&amp;L</th></tr></thead><tbody>' + op.map(row).join('') + '</tbody></table></div>';
+      h += '<p class="sub">' + (c.n ? 'Closed: ' + c.n + (c.n === 1 ? ' trade, ' : ' trades, ') + c.win + '% winners, ' + pct(c.avg) + ' average (best ' + pct(c.best) + ', worst ' + pct(c.worst) + ')' + (c.book != null ? ', ' + pct(c.book) + ' of the book' : '') + '. ' : 'No closed trades logged yet. ') + esc(b.line || '') + '</p>';
+      if ((b.recent || []).length) h += '<p class="sub">Recent exits: ' + b.recent.map(function (z) { return esc(z.tk) + ' <span class="' + cls(z.ret) + '">' + pct(z.ret) + '</span>'; }).join(' · ') + '</p>';
+      h += '</div>';
+    });
+    return h + '</div>';
+  }
+  function renderOutlook(S) {
+    var el = $('outWrap'); if (!el) return; var A = S && S.analysis, W = A && A.article;
+    el.innerHTML = (W ? renderArticle(W) : '<div class="empty">The market report is written at 09:00 ET on trading days.</div>') + renderBooks(S && S.books);
+  }
+  var vb = function (v) { return v === 1 ? '<span class="vb bull">bull</span>' : v === -1 ? '<span class="vb bear">bear</span>' : '–'; };
+  var bn = function (g) { if (g == null) return '–'; var a = Math.abs(g), u = a >= 1e9 ? (a / 1e9).toFixed(1) + 'B' : a >= 1e6 ? (a / 1e6).toFixed(0) + 'M' : a.toFixed(0); return (g < 0 ? '−$' : '+$') + u; };
+  function renderNG(S) {
+    var el = $('ngWrap'); if (!el) return; var G = S && S.ng;
+    if (!G) { el.innerHTML = '<div class="empty">Waiting for the screener\u2019s next update.</div>'; return; }
+    var N = G.names || [], fire = N.filter(function (z) { return z.tags15.length || z.tags1h.length; }), neg = N.filter(function (z) { return z.neg; });
+    var h = '<div style="display:flex;flex-direction:column;gap:20px"><div class="tiles">' + tile('Names', String(N.length), 'options-ratio universe') + tile('Negative gamma', String(neg.length), 'prior-close net dealer gamma < 0', neg.length ? 'up' : '') +
+      tile('Models firing', String(fire.length), '15m or 1h', fire.length ? 'gold' : '') + tile('VIX gate', G.gate ? (G.gate.blocked ? 'CLOSED' : 'OPEN') : '–', G.gate ? G.gate.line.replace(/^VIX gate (OPEN|CLOSED): /, '') : '', G.gate && G.gate.blocked ? 'dn' : 'up') + '</div>';
+    h += '<div class="panel"><div class="ptop"><h2>The screener</h2><span class="sub">Models firing first, then negative gamma. Updated ' + esc(G.asof) + ' ET</span></div><div class="scroll"><table style="min-width:820px"><thead><tr><th>Ticker</th><th class="r">Last</th><th class="r">Net gamma</th><th class="r">Options ratio</th><th>15m models</th><th>1h models</th><th>15m vector</th><th>1h vector</th></tr></thead><tbody>' +
+      N.map(function (z) { var t = function (L) { return L.length ? L.map(function (x) { return '<span class="tag gold">' + esc(x) + '</span>'; }).join('') : '<span class="sub">–</span>'; };
+        return '<tr' + (z.held ? ' class="held"' : '') + '><td><button class="tk" data-tk="' + esc(z.tk) + '">' + esc(z.tk) + '</button>' + (z.held ? ' <span class="sub">held</span>' : '') + '</td><td class="r">' + z.last.toFixed(2) + '</td><td class="r ' + (z.neg ? 'up' : '') + '">' + bn(z.gex) + '</td><td class="r">' + (z.ratio == null ? '–' : z.ratio.toFixed(1)) + '</td><td>' + t(z.tags15) + '</td><td>' + t(z.tags1h) + '</td><td>' + vb(z.state15) + '</td><td>' + vb(z.state1h) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+    var SG = G.signals || [];
+    h += '<div class="panel"><div class="ptop"><h2>Signals, last 5 days</h2><span class="sub">Flips posted to the signal-model channel</span></div>' + (SG.length ? '<div class="scroll"><table style="min-width:560px"><thead><tr><th>When</th><th>Ticker</th><th>TF</th><th>Models</th><th class="r">Price</th><th>Held back by the VIX gate</th></tr></thead><tbody>' +
+      SG.map(function (z) { return '<tr><td>' + esc(z.time) + '</td><td>' + esc(z.tk) + '</td><td>' + esc(z.track) + '</td><td>' + esc(z.tags) + '</td><td class="r">' + (z.price ? z.price.toFixed(2) : '–') + '</td><td>' + esc(z.held_back || '') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">No signal-model posts logged yet (logging started Dec 17).</div>') + '</div>';
+    h += '<div class="panel"><h2 style="margin-bottom:10px">What the models mean</h2><p class="note" style="margin-top:0;font-size:14px;line-height:1.6;color:#c9c7c2"><b>NEG \u03b3</b>: prior-close net dealer gamma below zero with a 20-day options ratio of 2 or more; dealers hedge with the move, so breakouts can travel. <b>P/C VOL</b> and <b>P/C VOL z>1</b>: put/call volume in its top third, or a standard deviation above its one-year average. <b>SKEW</b> and <b>CHARM</b>: the name\u2019s option skew or dealer charm in the top third of its own year. The VIX gate holds back NEG, P/C z, SKEW and CHARM while the VIX is above its 20-day average.</p></div></div>';
+    el.innerHTML = h;
+  }
+  function renderMacro(S) {
+    var el = $('mcWrap'); if (!el) return; var W = S && S.analysis && S.analysis.article;
+    if (!W || !W.overlay || !W.overlay.ok) { el.innerHTML = '<div class="empty">The regime board is built with the 09:00 report on trading days.</div>'; return; }
+    var sec = (W.sections || []).filter(function (x) { return /backdrop/i.test(x.title); })[0], paras = sec ? sec.paras.slice(0, 3) : [];
+    el.innerHTML = renderRegime(W) + (paras.length ? '<div class="essay wire"><h3>What the reads say</h3>' + paras.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' : '');
+  }
+  function renderNews(S) {
+    var el = $('nwWrap'); if (!el) return; var N = S && S.news;
+    if (!N) { el.innerHTML = '<div class="empty">Waiting for the screener\u2019s next update.</div>'; return; }
+    var lk = function (t, u) { return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(t) + '</a>' : esc(t); };
+    var panel = function (title, sub, body) { return '<div class="panel"><div class="ptop"><h2>' + esc(title) + '</h2><span class="sub">' + esc(sub) + '</span></div>' + body + '</div>'; };
+    var tbl = function (head, rows, mw) { return rows.length ? '<div class="scroll"><table style="min-width:' + (mw || 560) + 'px"><thead><tr>' + head.map(function (x) { return '<th' + (x[1] ? ' class="r"' : '') + '>' + esc(x[0]) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' : '<div class="empty">Nothing here right now.</div>'; };
+    var C = N.calendar || [], E = N.earnings || [], F = N.filings || [], H = N.names_news || [], M = N.feed || [];
+    var h = '<div style="display:flex;flex-direction:column;gap:20px"><div class="tiles">' + tile('Economic releases', String(C.length), 'high and medium impact, next 5 days') + tile('Earnings', String(E.length), 'our names, next 14 days', E.length ? 'gold' : '') +
+      tile('8-K filings', String(F.length), 'our names, last 7 days', F.some(function (f) { return f.flag === 'bad'; }) ? 'dn' : '') + tile('Headlines', String(H.length + M.length), 'updated ' + (N.asof || '').slice(11) + ' ET') + '</div>';
+    h += panel('Economic calendar', 'ET; high impact first in each day', tbl([['When'], ['Release'], ['Impact'], ['Forecast', 1], ['Previous', 1], ['Actual', 1]], C.map(function (e) {
+      return '<tr><td>' + esc(e.when.slice(5)) + '</td><td>' + esc(e.title) + '</td><td>' + (e.impact === 'High' ? '<span class="tag bad">High</span>' : '<span class="tag">Medium</span>') + '</td><td class="r">' + esc(e.forecast) + '</td><td class="r">' + esc(e.previous) + '</td><td class="r">' + esc(e.actual) + '</td></tr>'; }), 640));
+    h += panel('Earnings coming up', 'Names we hold or watch', tbl([['Date'], ['Ticker'], ['When'], ['Book']], E.map(function (e) { return '<tr><td>' + esc(e.when) + '</td><td><button class="tk" data-tk="' + esc(e.tk) + '">' + esc(e.tk) + '</button></td><td>' + esc(e.timing) + '</td><td>' + esc(e.book) + '</td></tr>'; })));
+    h += panel('8-K filings', 'Last 7 days; red = a filing type our research flags as bad, green = a deal', tbl([['Filed'], ['Ticker'], ['What'], ['Link']], F.map(function (f) {
+      return '<tr><td>' + esc(f.date) + '</td><td><button class="tk" data-tk="' + esc(f.tk) + '">' + esc(f.tk) + '</button></td><td>' + (f.flag ? '<span class="tag ' + f.flag + '">' + esc(f.what) + '</span>' : esc(f.what)) + '</td><td class="nw-t">' + lk('filing', f.url) + '</td></tr>'; })));
+    h += panel('Headlines for our names', 'Yahoo Finance, the names in our three books', tbl([['When'], ['Ticker'], ['Headline'], ['Source']], H.slice(0, 40).map(function (n) {
+      return '<tr><td>' + esc(n.time.slice(5)) + '</td><td>' + esc(n.tk) + '</td><td class="nw-t" style="white-space:normal">' + lk(n.title, n.url) + '</td><td>' + esc(n.source || '') + '</td></tr>'; }), 640));
+    h += panel('Market news', 'Helious feed when it is available, otherwise Yahoo market headlines', tbl([['When'], ['Headline'], ['Our names']], M.slice(0, 40).map(function (n) {
+      return '<tr><td>' + esc(n.time.slice(5)) + '</td><td class="nw-t" style="white-space:normal">' + lk(n.title, n.url) + (n.read ? '<br><span class="sub">' + esc(n.read) + '</span>' : '') + '</td><td>' + (n.tk || []).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</td></tr>'; }), 640));
+    el.innerHTML = h + '</div>';
   }
   var SNAPS = null;
   function renderSmall(S) {
