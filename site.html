@@ -671,6 +671,7 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
     var O = W && W.overlay; if (!O || !O.ok) return '';
     var T = O.tables || {}, f2p = function (z) { return (z > 0 ? '+' : z < 0 ? '−' : '') + Math.abs(z).toFixed(2) + '%'; }, f1p = function (z) { return (z > 0 ? '+' : z < 0 ? '−' : '') + Math.abs(z).toFixed(1) + '%'; };
     var tl = [['Large-cap grade', O.grade + '/4', O.grade >= 2], ['SPY daily vector', O.spybull ? 'bull' : 'bear', !!O.spybull], ['VIX vs 20d avg', O.vix.toFixed(1) + ' / ' + O.vix20.toFixed(1), !!O.vixcalm]];
+    var useT = W.tiles && W.tiles.length;                // Dec 17 2026: the report's own tiles carry each read's -2..+2 score (story.py)
     if (O.disp_low != null) tl.push(['Dispersion', O.disp_low ? 'low' : 'high', !!O.disp_low]);
     if (O.hyief != null) tl.push(['Credit (HYG vs IEF, 1m)', f1p(O.hyief), O.hyief > 0]);
     if (O.har_relief != null) tl.push(['Vol state (QQQ HAR)', O.har_relief ? 'relief' : 'no relief', !!O.har_relief]);
@@ -678,7 +679,8 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
     if (O.isi != null) tl.push(['Inflation surprises', (O.isi > 0 ? 'hot ' : 'cool ') + '(' + O.isi.toFixed(1) + ')', O.isi <= 0]);
     if (O.breadth != null) tl.push(['S&P breadth', Math.round(O.breadth * 100) + '% (' + (O.breadth_low ? 'low' : 'high') + ')', !!O.breadth_low]);
     tl.push(['High-prob warning', O.both ? 'ON' : 'off', !O.both]);
-    var h = '<div class="essay"><h3>Regime board</h3><p class="sub">Each tile says whether that read is helping today. The charts show what history says, with today’s state in gold. Context, not a signal.</p><div class="rg-tiles">' +
+    if (useT) tl = W.tiles;
+    var h = '<div class="essay"><h3>Regime board</h3><p class="sub">Each tile says whether that read is helping today; a score after the name (−2 to +2) is how much it counts for or against the large-cap book. The charts show what history says, with today’s state in gold. Context, not a signal.</p><div class="rg-tiles">' +
       tl.map(function (t) { return '<div class="rg-tile"><i>' + esc(t[0]) + '</i><b>' + esc(t[1]) + '</b><span class="' + (t[2] ? 'up' : 'dn') + '">' + (t[2] ? '✓ helping' : '✗ not helping') + '</span></div>'; }).join('') + '</div><div class="rg-charts">';
     var g = T.grade || {}, ks = ['0', '1', '2', '3', '4'];
     var gw = T.grade_win || {};
