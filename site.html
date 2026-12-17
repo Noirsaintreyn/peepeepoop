@@ -596,7 +596,17 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
     var L = function (a) { for (var i = a.length - 1; i >= 0; i--) if (a[i] != null) return pct(a[i], 2); return '–'; };
     $('hcB').textContent = L(HC.book); $('hcQ').textContent = L(HC.qqq); $('hcS').textContent = L(HC.spy);
   }
-  function loadSnap() { getJSON('/api/site/snapshot').then(function (j) { renderSnap(j.snapshot); }).catch(function () {}); }
+  // Dec 17 2026 (Rey): never show a blank tab - keep the last good snapshot in this browser and fill any section the server copy lacks
+  var KEEP = ['books', 'news', 'ng', 'outlook_archive', 'history', 'positions', 'watch', 'analysis', 'ranges'];
+  function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function mergeSnap(S, P) {
+    if (!S) return P; if (!P) return S;
+    KEEP.forEach(function (k) { var v = S[k]; if (v == null || (Array.isArray(v) && !v.length && P[k] && P[k].length)) S[k] = P[k]; });
+    if (S.analysis && !S.analysis.article && P.analysis && P.analysis.article) S.analysis.article = P.analysis.article;
+    return S;
+  }
+  function loadSnap() { getJSON('/api/site/snapshot').then(function (j) { var S = mergeSnap(j.snapshot, lsGet('lap_snap')); if (S) lsSet('lap_snap', S); renderSnap(S); }).catch(function () { var P = lsGet('lap_snap'); if (P) renderSnap(P); }); }
 
   // ---------------------------------------------------------------- static charts (mid book, backtest)
   var ST = null;
@@ -698,9 +708,24 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
     });
     return h + '</div>';
   }
+  var OSEL = null;
+  function editions(S) {
+    var L = [], seen = {};
+    var add = function (W, date, tag) { if (!W || !W.headline) return; var k = (W.asof || '') + W.headline; if (seen[k]) return; seen[k] = 1; L.push({ W: W, date: date || (W.asof || '').slice(0, 10), tag: tag || '' }); };
+    if (S && S.analysis) add(S.analysis.article, S.analysis.date);
+    ((S && S.outlook_archive) || []).forEach(function (z) { add(z.article, z.date); });
+    if (ST && ST.outlook) add(ST.outlook.article, ST.outlook.date, 'early edition');
+    L.sort(function (a, b) { return (b.W.asof || '') < (a.W.asof || '') ? -1 : 1; });
+    return L;
+  }
+  function curEdition(S) { var L = editions(S); if (!L.length) return null; return L.filter(function (z) { return z.W.asof === OSEL; })[0] || L[0]; }
   function renderOutlook(S) {
-    var el = $('outWrap'); if (!el) return; var A = S && S.analysis, W = A && A.article;
-    el.innerHTML = (W ? renderArticle(W) : '<div class="empty">The market report is written at 09:00 ET on trading days.</div>') + renderBooks(S && S.books);
+    var el = $('outWrap'); if (!el) return; var L = editions(S), E = curEdition(S);
+    var pick = L.length > 1 ? '<div class="seg" role="group" aria-label="Edition" style="margin-bottom:14px;flex-wrap:wrap">' + L.map(function (z) {
+      return '<button data-ed="' + esc(z.W.asof) + '" aria-pressed="' + (E && z.W.asof === E.W.asof) + '">' + esc((z.date || '').replace(/^\w+, /, '')) + (z.tag ? ' · ' + esc(z.tag) : '') + '</button>'; }).join('') + '</div>' : '';
+    var note = E && E.W.edition ? '<p class="sub" style="margin:0 0 10px">' + esc(E.W.edition) + '</p>' : '';
+    el.innerHTML = pick + note + (E ? renderArticle(E.W) : '<div class="empty">No market report yet.</div>') + renderBooks(S && S.books);
+    el.querySelectorAll('[data-ed]').forEach(function (b) { b.addEventListener('click', function () { OSEL = b.dataset.ed; renderOutlook(SNAPS); renderMacro(SNAPS); }); });
   }
   var vb = function (v) { return v === 1 ? '<span class="vb bull">bull</span>' : v === -1 ? '<span class="vb bear">bear</span>' : '–'; };
   var bn = function (g) { if (g == null) return '–'; var a = Math.abs(g), u = a >= 1e9 ? (a / 1e9).toFixed(1) + 'B' : a >= 1e6 ? (a / 1e6).toFixed(0) + 'M' : a.toFixed(0); return (g < 0 ? '−$' : '+$') + u; };
@@ -720,10 +745,10 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
     el.innerHTML = h;
   }
   function renderMacro(S) {
-    var el = $('mcWrap'); if (!el) return; var W = S && S.analysis && S.analysis.article;
+    var el = $('mcWrap'); if (!el) return; var E = curEdition(S), W = E && E.W;
     if (!W || !W.overlay || !W.overlay.ok) { el.innerHTML = '<div class="empty">The regime board is built with the 09:00 report on trading days.</div>'; return; }
     var sec = (W.sections || []).filter(function (x) { return /backdrop/i.test(x.title); })[0], paras = sec ? sec.paras.slice(0, 3) : [];
-    el.innerHTML = renderRegime(W) + (paras.length ? '<div class="essay wire"><h3>What the reads say</h3>' + paras.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' : '');
+    el.innerHTML = (E && (E.tag || E.W !== (S && S.analysis && S.analysis.article)) ? '<p class="sub" style="margin:0 0 10px">From the ' + esc(E.date || '') + (E.tag ? ' ' + esc(E.tag) : '') + ' report.</p>' : '') + renderRegime(W) + (paras.length ? '<div class="essay wire"><h3>What the reads say</h3>' + paras.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' : '');
   }
   function renderNews(S) {
     var el = $('nwWrap'); if (!el) return; var N = S && S.news;
@@ -772,7 +797,7 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
     h += '<div class="panel"><h2 style="margin-bottom:10px">How this book works</h2><p class="note" style="margin-top:0;font-size:14px;line-height:1.6;color:#c9c7c2">It buys a stock under $5 (with at least $500k traded a day) when its daily vector flips bull and it ranks in the high-volatility group, and sells when the daily vector flips bear. Expect most trades to lose a little and a few to run a long way: in the 2022\u201326 test about 30% won, the median trade was near \u221212%, and the best tenth averaged +33.8% a trade. Holds run 50\u201360 days.</p></div></div>';
     el.innerHTML = h;
   }
-  function loadStatic() { getJSON('/api/site/static').then(function (j) { ST = j; drawStatic(); }).catch(function () {}); }
+  function loadStatic() { getJSON('/api/site/static').then(function (j) { ST = j; lsSet('lap_static', j); drawStatic(); try { renderOutlook(SNAPS); renderMacro(SNAPS); } catch (e) {} }).catch(function () { ST = ST || lsGet('lap_static'); drawStatic(); }); }
 
   // ---------------------------------------------------------------- live chart
   var CH = { tk: 'TSLA', tf: '15m', ov: 'vector', otf: { vector: '15m', thod: '1h', qr: '1h' }, byVec: true, data: null, hl: null, qr: null, view: null, err: '' };
@@ -951,7 +976,7 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
   // ---------------------------------------------------------------- boot
   var t0 = 'analysis'; try { t0 = localStorage.getItem('lap_tab') || t0; } catch (e) {}
   var booted = false;
-  function boot() { loadStatic(); loadSnap(); if (tab === 'charts') loadChart(); if (!booted) { booted = true; setInterval(loadSnap, 60000); } }
+  function boot() { if (!ST) ST = lsGet('lap_static'); var P0 = lsGet('lap_snap'); if (P0) { try { renderSnap(P0); } catch (e) {} } loadStatic(); loadSnap(); if (tab === 'charts') loadChart(); if (!booted) { booted = true; setInterval(loadSnap, 60000); } }
   tfButtons(); setTab(TITLES[t0] ? t0 : 'screener');
   fetchRetry('/api/check-auth').then(function (r) { if (r.ok) boot(); else showLogin(); }).catch(showLogin);
 })();
