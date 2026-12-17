@@ -148,12 +148,10 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
 <nav aria-label="Main" id="nav">
 <button data-tab="analysis">Daily Analysis</button>
 <button data-tab="screener">Screener</button>
-<button data-tab="extremes">Highs / Lows</button>
-<button data-tab="mid">Mid / Small Book</button>
+<button data-tab="small">Small Cap Book</button>
 <button data-tab="charts">Charts</button>
 <button data-tab="history">History</button>
 <button data-tab="backtest">Backtest</button>
-<a class="navlink" href="/forecast.html">Forecast</a>
 </nav>
 <button class="logout" id="logoutBtn" style="background:none">Logout</button>
 </div>
@@ -188,38 +186,14 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
 </div>
 </section>
 
-<!-- HIGHS / LOWS -->
-<section id="tab-extremes" hidden>
-<div style="display:flex;flex-direction:column;gap:20px">
-<div class="panel">
-<div class="ptop"><h2>Alerts</h2><span class="sub">When the day's low or high is likely in (time of day × vector model) on a held name · select a row for its chart</span></div>
-<div class="tiles" id="xtTiles" style="margin-bottom:14px"></div>
-<div id="xtChartBox"></div>
-<div class="scroll"><table style="min-width:640px"><thead><tr><th>When</th><th>Ticker</th><th>Signal</th><th>At</th><th>Projected</th><th>Held?</th><th class="r">Best move</th><th class="r">To close</th></tr></thead><tbody id="xtBody"></tbody></table></div>
-<div class="empty" id="xtEmpty" hidden>No alerts yet.</div>
-</div>
-</div>
-</section>
-
 <!-- DAILY ANALYSIS -->
 <section id="tab-analysis" hidden>
 <div class="note-wrap tnr" id="anWrap"><div class="empty">Loading…</div></div>
 </section>
 
-<!-- MID / SMALL -->
-<section id="tab-mid" hidden>
-<div style="display:flex;flex-direction:column;gap:20px">
-<div class="tiles" id="midTiles"></div>
-<div class="panel">
-<div class="ptop"><h2>Book vs its universe</h2><div class="legend"><span><i style="background:var(--gold)"></i>Mid/small book <b id="midLastB"></b></span><span><i style="background:#8d96a8"></i>Equal-weight universe <b id="midLastE"></b></span></div></div>
-<div class="lc"><canvas id="midChart" aria-label="Mid/small book versus its equal-weight universe, growth of $1" role="img"></canvas></div>
-<p class="note">Backtest Apr 2020 – Sep 2026, open-to-open, before costs. Top 30 by a 4-signal sector-relative composite, held while inside the top 45, rebalanced every 4 weeks.</p>
-</div>
-<div class="panel">
-<h2 style="margin-bottom:14px" id="holdTitle">Current holdings</h2>
-<div class="holds" id="holds"></div>
-</div>
-</div>
+<!-- SMALL CAP BOOK (Dec 17 2026, Rey: replaces the mid/small book; the sub-$5 daily-flip book from Discord) -->
+<section id="tab-small" hidden>
+<div id="smWrap"><div class="empty">Loading…</div></div>
 </section>
 
 <!-- CHARTS -->
@@ -322,7 +296,7 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
   $('logoutBtn').addEventListener('click', function () { fetchRetry('/api/logout', { method: 'POST' }, 1).catch(function () {}).then(showLogin); });
 
   // ---------------------------------------------------------------- tabs
-  var TITLES = { extremes: ['Highs / Lows', 'When the day\'s low or high is likely in, from the time of day × vector model. Context, not a signal.'], screener: ['Screener', 'Vector flips on the names the options market is watching.'], analysis: ['Daily Analysis', 'Written before the open; each expected range moves with the session.'], mid: ['Mid / Small Book', 'Thirty names, rebalanced every four weeks.'],
+  var TITLES = { screener: ['Screener', 'Vector flips on the names the options market is watching.'], analysis: ['Daily Analysis', 'Written before the open; each expected range moves with the session.'], small: ['Small Cap Book', 'The sub-$5 daily-flip book from Discord: what it holds, how each position is doing, and every closed trade.'],
     charts: ['Charts', 'Vector, THOD / TLOD and quantile bands, each on its own timeframe.'], history: ['History', 'Every live trade, at the rule’s fills.'], backtest: ['Backtest', 'The screener against the indexes, 2019 – 2026.'] };
   var tab = 'screener';
   function setTab(t) {
@@ -330,7 +304,8 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
     document.querySelectorAll('#nav button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false'); });
     Object.keys(TITLES).forEach(function (k) { $('tab-' + k).hidden = k !== t; });
     $('title').textContent = TITLES[t][0]; $('subtitle').textContent = TITLES[t][1];
-    if (t === 'mid' || t === 'backtest') drawStatic();
+    if (t === 'backtest') drawStatic();
+    if (t === 'small') renderSmall(SNAPS);
     if (t === 'history') drawHist();
     if (t === 'charts') { if (!CH.data) loadChart(); else draw(); }
   }
@@ -355,9 +330,9 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
     P = P.slice().sort(function (a, b) { return (b.pnl == null ? -1e9 : b.pnl) - (a.pnl == null ? -1e9 : a.pnl); });   // best return on top
     $('posBody').innerHTML = P.map(function (p) {
       var lockd = parseFloat(p.stop) > parseFloat(p.entry);   // stop above entry = profit locked in
-      return '<tr><td><button class="tk" data-tk="' + esc(p.base) + '">' + esc(p.name) + '</button>' + (function () { var e = (S.xt || []).filter(function (x) { return x.tk === p.base && x.date === (S.xt[0] || {}).date; })[0]; return e && !p.selling ? '<br>' + xtTag(e) + ' <span class="sub" style="font-size:11px">' + esc(e.time) + ' · ' + (e.side === 'low' ? 'high' : 'low') + ' \u2192 ' + f2(e.proj) + '</span>' : ''; })() + (p.selling ? ' <span class="dn" style="font-size:11px;letter-spacing:.08em">SELL SIGNAL · OUT AT THIS BAR&rsquo;S OPEN</span>' : '') + '</td><td>' + esc(p.entry) + '</td><td class="' + (lockd ? 'inprof' : 'dn') + '"' + (lockd ? ' title="stop is above entry: profit locked"' : '') + '>' + esc(p.stop) + '</td><td>' + esc(p.last) + (p.ext != null && !p.selling ? '<br><small style="color:var(--muted)">' + esc(p.ext_lab) + ' ' + esc(p.ext) + '</small>' : '') + '</td><td class="r ' + cls(p.pnl) + '" style="font-weight:600">' + pct(p.pnl) + (p.ext != null && !p.selling ? '<br><small class="' + cls(p.ext_pnl) + '" style="font-weight:400">' + pct(p.ext_pnl) + '</small>' : '') + '</td><td class="r">' + pct(p.peak) + '</td></tr>';
+      return '<tr><td><button class="tk" data-tk="' + esc(p.base) + '">' + esc(p.name) + '</button>' + (p.selling ? ' <span class="dn" style="font-size:11px;letter-spacing:.08em">SELL SIGNAL · OUT AT THIS BAR&rsquo;S OPEN</span>' : '') + '</td><td>' + esc(p.entry) + '</td><td class="' + (lockd ? 'inprof' : 'dn') + '"' + (lockd ? ' title="stop is above entry: profit locked"' : '') + '>' + esc(p.stop) + '</td><td>' + esc(p.last) + (p.ext != null && !p.selling ? '<br><small style="color:var(--muted)">' + esc(p.ext_lab) + ' ' + esc(p.ext) + '</small>' : '') + '</td><td class="r ' + cls(p.pnl) + '" style="font-weight:600">' + pct(p.pnl) + (p.ext != null && !p.selling ? '<br><small class="' + cls(p.ext_pnl) + '" style="font-weight:400">' + pct(p.ext_pnl) + '</small>' : '') + '</td><td class="r">' + pct(p.peak) + '</td></tr>';
     }).join('');
-    try { renderXt(S); } catch (ex) { console.log(ex); }
+    SNAPS = S; try { renderSmall(S); } catch (ex) { console.log(ex); }
     var G = S.signals || [];
     $('sigList').innerHTML = G.length ? G.map(function (s) {
       return '<div class="sig"><span class="t">' + esc(s.time) + '</span><span class="a ' + (s.action === 'BUY' ? 'up' : 'dn') + '">' + esc(s.action) + '</span><span class="n">' + esc(s.ticker) + '</span><span>' + esc(s.price) + (s.grade ? ' <small class="' + (s.grade === 'A+' || s.grade === 'HIGH' ? 'up' : s.grade === 'LOW' ? 'dn' : '') + '" title="' + (s.grade === 'A+' ? 'Grade A+: flipped up while SPY is in a downtrend - the best entries historically. ' : '') + 'Context only, every signal is taken at the same size">' + esc(s.grade) + '</small>' : '') + '</span><span class="x">' + (s.pnl == null ? '' : pct(s.pnl)) + '</span></div>';
@@ -602,30 +577,39 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
   function drawStatic() {
     if (!ST) return;
     var S = ST.series;
-    if (tab === 'mid' && S) {
-      lineChart($('midChart'), [{ d: S.mid.d, v: S.mid.ew, c: '#8d96a8', w: 1.6 }, { d: S.mid.d, v: S.mid.b, c: '#c9a227', w: 2.2 }], false, [1, 1.5, 2, 2.5, 3, 3.5, 4]);
-      $('midLastB').textContent = S.mid.b[S.mid.b.length - 1].toFixed(2) + 'x'; $('midLastE').textContent = S.mid.ew[S.mid.ew.length - 1].toFixed(2) + 'x';
-    }
     if (tab === 'backtest' && S) {
       lineChart($('btChart'), [{ d: S.scr.d, v: S.scr.spy, c: '#8d96a8', w: 1.6 }, { d: S.scr.d, v: S.scr.qqq, c: '#5fb3a1', w: 1.6 }, { d: S.scr.d, v: S.scr.b, c: '#c9a227', w: 2.2 }], true, [1, 2, 4, 8, 16]);
       var L = function (a) { return a[a.length - 1].toFixed(1) + 'x'; }; $('btB').textContent = L(S.scr.b); $('btQ').textContent = L(S.scr.qqq); $('btS').textContent = L(S.scr.spy);
     }
   }
-  function renderMid() {
-    var M = ST && ST.mid;
-    var nxt = '–', decided = '–';
-    if (M) {
-      var d = new Date(M.decided + 'T12:00:00'); decided = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
-      var first = new Date(M.first + 'T12:00:00'), now = new Date(), k = first;
-      while (k <= now) k = new Date(k.getTime() + 28 * 864e5);
-      nxt = new Date(k.getTime() + 3 * 864e5).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
-      $('holds').innerHTML = M.holdings.map(function (h) { return '<div>' + esc(h) + '</div>'; }).join('');
-      $('holdTitle').textContent = 'Current holdings · decided ' + decided;
-    }
-    $('midTiles').innerHTML = tile('Backtest return', '+22.5%', 'per year, Apr 2020 – Sep 2026', 'up') + tile('Universe', '+18.2%', 'equal-weight, same period') +
-      tile('Max drawdown', '−21%', 'universe −27%') + tile('Next rebalance', nxt, 'every 4 weeks, Monday open', 'gold');
+  var SNAPS = null;
+  function renderSmall(S) {
+    var el = $('smWrap'); if (!el) return;
+    var B = S && S.books && S.books.small;
+    if (!B) { el.innerHTML = '<div class="empty">Waiting for the small-cap bot\u2019s first update.</div>'; return; }
+    var O = (B.open || []).slice().sort(function (a, b) { return (b.pnl == null ? -1e9 : b.pnl) - (a.pnl == null ? -1e9 : a.pnl); }), C = B.closed || {}, priced = O.filter(function (p) { return p.pnl != null; });
+    var avg = priced.length ? priced.reduce(function (a, p) { return a + p.pnl; }, 0) / priced.length : null, up = priced.filter(function (p) { return p.pnl > 0; }).length;
+    var asof = (O.find(function (p) { return p.asof; }) || {}).asof;
+    var h = '<div style="display:flex;flex-direction:column;gap:20px"><div class="tiles">' +
+      tile('Open positions', String(O.length), priced.length ? up + ' up, ' + (priced.length - up) + ' down' : 'prices update after the 4:20 PM run') +
+      tile('Average open P&L', avg == null ? '\u2013' : pct(avg), asof ? 'at the ' + asof + ' close' : '', avg == null ? '' : cls(avg)) +
+      tile('Closed trades', C.n ? String(C.n) : '0', C.n ? Math.round(C.win) + '% winners' : 'none closed yet') +
+      tile('Average closed trade', C.n ? pct(C.avg) : '\u2013', C.n ? 'best ' + pct(C.best) + ' \u00b7 worst ' + pct(C.worst) : '', C.n ? cls(C.avg) : '') + '</div>';
+    var mx = Math.max.apply(null, priced.map(function (p) { return Math.abs(p.pnl); }).concat([10]));
+    h += '<div class="panel"><div class="ptop"><h2>What it holds</h2><span class="sub">Best on top. The bot sells when the daily vector flips bear.</span></div>';
+    h += O.length ? '<div class="scroll"><table style="min-width:560px"><thead><tr><th>Ticker</th><th>Bought</th><th class="r">Entry</th><th class="r">Last</th><th class="r">P&amp;L</th><th style="width:22%"></th><th class="r">Level at buy</th></tr></thead><tbody>' + O.map(function (p) {
+      var w = p.pnl == null ? 0 : Math.abs(p.pnl) / mx * 50;
+      var bar = p.pnl == null ? '' : '<div style="position:relative;height:8px;background:rgba(201,162,39,.06)"><div style="position:absolute;top:0;height:8px;' + (p.pnl >= 0 ? 'left:50%;background:var(--up)' : 'right:50%;background:var(--dn)') + ';width:' + w.toFixed(1) + '%"></div><div style="position:absolute;left:50%;top:-2px;height:12px;width:1px;background:var(--muted)"></div></div>';
+      return '<tr><td><button class="tk" data-tk="' + esc(p.tk) + '">' + esc(p.tk) + '</button></td><td>' + esc(p.day) + '</td><td class="r">$' + (p.entry != null ? p.entry.toFixed(2) : '\u2013') + '</td><td class="r">' + (p.last != null ? '$' + p.last.toFixed(2) : '\u2013') + '</td><td class="r ' + cls(p.pnl) + '" style="font-weight:600">' + (p.pnl == null ? '\u2013' : pct(p.pnl)) + '</td><td>' + bar + '</td><td class="r">' + (p.stop ? '$' + p.stop.toFixed(2) : '\u2013') + '</td></tr>'; }).join('') + '</tbody></table></div>'
+      : '<div class="empty">No open positions.</div>';
+    h += '</div>';
+    var RC = B.recent || [];
+    h += '<div class="panel"><div class="ptop"><h2>Recent exits</h2><span class="sub">Last ' + RC.length + ' closed trades, newest first</span></div>' + (RC.length ? '<div class="scroll"><table style="min-width:420px"><thead><tr><th>Ticker</th><th>Bought</th><th>Sold</th><th class="r">Return</th></tr></thead><tbody>' + RC.map(function (z) {
+      return '<tr><td>' + esc(z.tk) + '</td><td>' + esc(z.day) + '</td><td>' + esc(z.exit_day) + '</td><td class="r ' + cls(z.ret) + '" style="font-weight:600">' + pct(z.ret) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">No exits logged yet.</div>') + '</div>';
+    h += '<div class="panel"><h2 style="margin-bottom:10px">How this book works</h2><p class="note" style="margin-top:0;font-size:14px;line-height:1.6;color:#c9c7c2">It buys a stock under $5 (with at least $500k traded a day) when its daily vector flips bull and it ranks in the high-volatility group, and sells when the daily vector flips bear. Expect most trades to lose a little and a few to run a long way: in the 2022\u201326 test about 30% won, the median trade was near \u221212%, and the best tenth averaged +33.8% a trade. Holds run 50\u201360 days.</p></div></div>';
+    el.innerHTML = h;
   }
-  function loadStatic() { getJSON('/api/site/static').then(function (j) { ST = j; renderMid(); drawStatic(); }).catch(function () {}); }
+  function loadStatic() { getJSON('/api/site/static').then(function (j) { ST = j; drawStatic(); }).catch(function () {}); }
 
   // ---------------------------------------------------------------- live chart
   var CH = { tk: 'TSLA', tf: '15m', ov: 'vector', otf: { vector: '15m', thod: '1h', qr: '1h' }, byVec: true, data: null, hl: null, qr: null, view: null, err: '' };
