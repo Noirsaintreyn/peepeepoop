@@ -188,7 +188,7 @@ nav button[data-tab=lockin]::before{content:'';display:inline-block;width:6px;he
 #lk .strip{display:flex;gap:14px;color:#c4cbd7;font-variant-numeric:tabular-nums}
 #lk .strip b{color:#7f8a9c;font-weight:500;margin-right:5px}
 #lk .emab{background:#0d1422;border:1px solid #1f2a3d;color:#c4cbd7;padding:5px 9px;border-radius:5px;font-size:11px;margin-left:6px}
-#lk .emab[aria-pressed=true]{border-color:#e0b04a;color:#e0b04a}
+#lk .emab[aria-pressed=true]{border-color:#2a4d9c;color:#7fa0e6}
 #lk .legend{position:absolute;left:14px;top:8px;z-index:3;font-size:11px;color:#7f8a9c;display:flex;gap:12px;pointer-events:none}
 #lk .legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:5px}
 #lk .act.t{background:rgba(224,176,74,.16);color:#e0b04a}#lk .act.h{background:rgba(201,162,39,.12);color:#c9a227}
@@ -1174,8 +1174,8 @@ nav button[data-tab=lockin]::before{content:'';display:inline-block;width:6px;he
       grid: { vertLines: { color: 'rgba(91,141,239,0.05)' }, horzLines: { color: 'rgba(91,141,239,0.06)' } } }));
     LK.cs = LK.chart.addCandlestickSeries({ borderVisible: false });
     LK.vs = LK.chart.addLineSeries({ lineWidth: 2, lineType: LW.LineType.WithSteps, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-    LK.e1 = LK.chart.addLineSeries({ lineWidth: 1, color: '#e0b04a', priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-    LK.e2 = LK.chart.addLineSeries({ lineWidth: 1, color: '#9aa5b6', lineStyle: 0, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+    LK.e1 = LK.chart.addLineSeries({ lineWidth: 2, color: '#2a4d9c', priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+    LK.e2 = LK.chart.addLineSeries({ lineWidth: 2, color: '#1f3a78', lineStyle: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
     var lg = document.createElement('div'); lg.className = 'legend'; lg.id = 'lkLegend'; $('lkChart').parentNode.appendChild(lg);
     return true;
   }
@@ -1183,7 +1183,7 @@ nav button[data-tab=lockin]::before{content:'';display:inline-block;width:6px;he
   function lkEma() {
     if (!LK.bars) return; var B = LK.bars;
     [LK.e1, LK.e2].forEach(function (sr, i) { var A = emaArr(B, EMA_LEN[i]); sr.setData(LK.ema ? B.map(function (b, j) { return j < Math.min(EMA_LEN[i], 20) ? { time: b.t } : { time: b.t, value: A[j] }; }) : []); });
-    $('lkLegend').innerHTML = '<span><i style="background:#5b8def"></i>vector</span>' + (LK.ema ? '<span><i style="background:#e0b04a"></i>EMA ' + EMA_LEN[0] + '</span><span><i style="background:#9aa5b6"></i>EMA ' + EMA_LEN[1] + '</span>' : '');
+    $('lkLegend').innerHTML = '<span><i style="background:#5b8def"></i>bull</span><span><i style="background:#ef6f8a"></i>bear</span>' + (LK.ema ? '<span><i style="background:#2a4d9c;height:3px"></i>EMA ' + EMA_LEN[0] + '</span><span><i style="background:repeating-linear-gradient(90deg,#1f3a78 0 3px,transparent 3px 5px);height:3px"></i>EMA ' + EMA_LEN[1] + '</span>' : '') + '<span><i style="background:#c9a227"></i>entry</span><span><i style="background:#e5604f"></i>stop</span>';
   }
   function lkUTC(s) { var m = /^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/.exec(s || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) / 1000 : null; }
   function lkTfButtons() { $('lkTf').innerHTML = ['5m', '15m', '1h', '4h', 'D'].map(function (t) { return '<button data-tf="' + t + '" aria-pressed="' + (LK.tf === t) + '">' + t + '</button>'; }).join(''); }
@@ -1198,7 +1198,7 @@ nav button[data-tab=lockin]::before{content:'';display:inline-block;width:6px;he
       if (!j.success) { $('lkSt').textContent = j.error || 'no data'; LK.cs.setData([]); LK.vs.setData([]); LK.bars = null; return; }
       var B = j.bars; LK.bars = B; LK.vtf = vtf;
       LK.cs.setData(B.map(candle));
-      LK.vs.setData(B.map(function (b) { return b.v == null ? { time: b.t } : { time: b.t, value: b.v, color: b.r === 1 ? '#5b8def' : '#ef6f8a' }; }));
+      LK.vs.setData([]);                                                  // Rey Dec 17: no vector line on the terminal - candle colour is the vector
       lkEma(); lkHead(); lkMarks(); if (LK.px[tk]) lkTick();
       LK.chart.timeScale().fitContent(); if (B.length > 160) LK.chart.timeScale().setVisibleLogicalRange({ from: B.length - 160, to: B.length + 4 });
     }).catch(function () { if (my === LK.seq) $('lkSt').textContent = 'could not load ' + tk; });
@@ -1206,7 +1206,7 @@ nav button[data-tab=lockin]::before{content:'';display:inline-block;width:6px;he
   function lkHead() {
     var B = LK.bars, L = B && B[B.length - 1]; if (!L) return; var p = LK.px[LK.tk] || L.c;
     $('lkPx').textContent = p.toFixed(2);
-    $('lkSt').textContent = 'vector ' + LK.vtf + ' ' + (L.r === 1 ? 'bull' : L.r === -1 ? 'bear' : '–') + (L.v != null ? (L.r === 1 ? ' · line ' : ' · line ') + L.v.toFixed(2) : '') + (LK.px[LK.tk] ? ' · Webull live' : '');
+    $('lkSt').textContent = 'vector ' + LK.vtf + ' ' + (L.r === 1 ? 'bull' : L.r === -1 ? 'bear' : '–') + (LK.px[LK.tk] ? ' · Webull live' : '');
   }
   function lkTick() {                                                       // Webull price into the forming candle (intraday charts)
     var B = LK.bars, p = LK.px[LK.tk]; if (!B || !B.length || !p || LK.tf === 'D' || LK.tf === '4h') { lkHead(); return; }
@@ -1214,7 +1214,7 @@ nav button[data-tab=lockin]::before{content:'';display:inline-block;width:6px;he
     if (now >= L.t + sec && LK.tf !== '1h') { var t0 = Math.floor(now / sec) * sec; if (now - t0 < sec && t0 > L.t) { L = { t: t0, o: L.c, h: Math.max(L.c, p), l: Math.min(L.c, p), c: p, r: L.r, v: L.v }; B.push(L); } }
     else if (now < L.t + sec) { L.c = p; L.h = Math.max(L.h, p); L.l = Math.min(L.l, p); }
     else { lkHead(); return; }
-    LK.cs.update(candle(L)); if (L.v != null) LK.vs.update({ time: L.t, value: L.v, color: L.r === 1 ? '#5b8def' : '#ef6f8a' });
+    LK.cs.update(candle(L));
     if (LK.ema) [LK.e1, LK.e2].forEach(function (sr, i) { var A = emaArr(B, EMA_LEN[i]); sr.update({ time: L.t, value: A[A.length - 1] }); });
     var el = $('lkPx'), old = parseFloat(el.textContent); lkHead(); if (old && old !== p) { el.className = 'px'; void el.offsetWidth; el.className = 'px ' + (p > old ? 'flash-up' : 'flash-dn'); }
   }
@@ -1231,8 +1231,8 @@ nav button[data-tab=lockin]::before{content:'';display:inline-block;width:6px;he
     var s = LK.selSig, bar = $('lkSig');
     if (s) {
       var ent = s.entry || (s.action === 'BUY' ? s.price : null), stp = s.stop, lvl = s.lvl;
-      if (ent) LK.lines.push(LK.cs.createPriceLine({ price: Number(ent), color: '#c9a227', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'entry' }));
-      if (stp) LK.lines.push(LK.cs.createPriceLine({ price: Number(stp), color: '#e5604f', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'stop' }));
+      if (ent) LK.lines.push(LK.cs.createPriceLine({ price: Number(ent), color: '#c9a227', lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: 'entry ' + Number(ent).toFixed(2) }));
+      if (stp) LK.lines.push(LK.cs.createPriceLine({ price: Number(stp), color: '#e5604f', lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: 'stop ' + Number(stp).toFixed(2) }));
       if (lvl && !stp) LK.lines.push(LK.cs.createPriceLine({ price: Number(lvl), color: '#e0b04a', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'vector' }));
       bar.className = 'sigbar on'; bar.innerHTML = '<span class="act ' + actCls(s.action) + '">' + actLbl(s.action || 'OPEN') + '</span><b>' + esc(s.tk || LK.tk) + '</b><span>' + sigLine(s) + '</span>' + (s.net != null ? '<span>flip reads net <b class="' + cls(s.net) + '">' + (s.net > 0 ? '+' : '') + s.net + '</b></span>' : '');
     } else { bar.className = 'sigbar'; bar.innerHTML = ''; }
