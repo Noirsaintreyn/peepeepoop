@@ -145,6 +145,116 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
 #nav{overflow-x:auto;scrollbar-width:none}#nav::-webkit-scrollbar{display:none}
 .essay p.sub,.essay p.note,.essay .sec-blk p.sub{font-size:13px!important;line-height:1.55;text-align:left;color:var(--muted)}
 @media (max-width:700px){#nav{flex-wrap:nowrap;white-space:nowrap;justify-content:flex-start}}
+/* ---- Lock-in (Dec 17 2026) */
+#tab-lockin .lkgate{min-height:58vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center}
+.lkbtn{position:relative;width:190px;height:190px;border-radius:50%;border:1px solid rgba(201,162,39,.55);background:radial-gradient(circle at 50% 40%,rgba(201,162,39,.22),rgba(10,14,26,.9) 70%);color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:30px;letter-spacing:.22em;text-transform:uppercase;box-shadow:0 0 0 0 rgba(201,162,39,.35);animation:lkpulse 2.6s infinite}
+.lkbtn:hover{background:radial-gradient(circle at 50% 40%,rgba(201,162,39,.34),rgba(10,14,26,.9) 70%);color:#f0d27a}
+.lkbtn small{display:block;font-family:Inter,sans-serif;font-size:10px;letter-spacing:.2em;color:var(--muted);margin-top:6px}
+@keyframes lkpulse{0%{box-shadow:0 0 0 0 rgba(201,162,39,.35)}70%{box-shadow:0 0 0 26px rgba(201,162,39,0)}100%{box-shadow:0 0 0 0 rgba(201,162,39,0)}}
+.lkgate p{max-width:560px;color:var(--muted);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:20px}
+nav button[data-tab=lockin]::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#36c08a;margin-right:7px;vertical-align:middle;box-shadow:0 0 6px #36c08a}
+#lk{position:fixed;inset:0;z-index:60;background:#05080f;color:#dfe5ee;display:grid;grid-template-rows:44px 1fr;font-family:Inter,sans-serif;font-size:13px}
+#lk[hidden]{display:none}
+#lk .bar{display:flex;align-items:center;gap:18px;padding:0 16px;border-bottom:1px solid #182233;background:#070b14;font-size:12px;letter-spacing:.06em}
+#lk .bar .brand2{font-family:'Pinyon Script',cursive;font-size:26px;line-height:1;color:var(--gold)}
+#lk .live{display:flex;align-items:center;gap:6px;color:#36c08a;font-weight:600;letter-spacing:.14em}
+#lk .live i{width:8px;height:8px;border-radius:50%;background:#36c08a;box-shadow:0 0 8px #36c08a;animation:lkblink 1.6s infinite}
+#lk .live.off{color:#7f8a9c}#lk .live.off i{background:#7f8a9c;box-shadow:none;animation:none}
+@keyframes lkblink{50%{opacity:.35}}
+#lk .bar .sp{margin-left:auto}
+#lk .bar button{background:#0d1422;border:1px solid #1f2a3d;color:#c4cbd7;padding:6px 12px;border-radius:6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+#lk .bar button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#lk .grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:minmax(0,1fr) 150px;gap:1px;background:#182233;min-height:0}
+#lk .pane{background:#070b14;min-height:0;min-width:0;display:flex;flex-direction:column}
+#lk .ph2{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #141d2c;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7f8a9c}
+#lk .ph2 b{color:#e8ecf3;letter-spacing:.04em;font-size:13px;text-transform:none}
+#lk .chartwrap{position:relative;flex:1;min-height:0}
+#lk #lkChart{position:absolute;inset:0}
+#lk .chead{display:flex;align-items:baseline;gap:14px;padding:12px 16px 6px}
+#lk .chead .tk{font-family:'Cormorant Garamond',serif;font-size:34px;color:#fff;letter-spacing:.02em}
+#lk .chead .px{font-size:18px;color:#e8ecf3;font-variant-numeric:tabular-nums}
+#lk .chead .st{font-size:12px;color:#7f8a9c}
+#lk .tfb{margin-left:auto;display:flex;gap:4px}
+#lk .tfb button,#lk .tkf input{background:#0d1422;border:1px solid #1f2a3d;color:#c4cbd7;padding:5px 9px;border-radius:5px;font-size:11px}
+#lk .tfb button[aria-pressed=true]{border-color:#5b8def;color:#9db9f7}
+#lk .tkf input{width:84px;text-transform:uppercase}
+#lk .sigbar{position:absolute;left:56px;bottom:34px;right:90px;z-index:3;display:none;gap:10px;align-items:center;background:rgba(7,11,20,.88);border:1px solid #1f2a3d;border-radius:8px;padding:8px 12px;font-size:12px}
+#lk .sigbar.on{display:flex}
+#lk .right{grid-row:1/3;grid-column:2;overflow:hidden;display:flex;flex-direction:column}
+#lk .rbody{flex:1;overflow:auto;min-height:0}
+#lk .rtabs{display:flex;border-bottom:1px solid #182233;flex:none}
+#lk .rtabs button{flex:1;background:none;border:none;border-bottom:2px solid transparent;color:#7f8a9c;padding:11px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+#lk .rtabs button[aria-selected=true]{color:var(--gold);border-bottom-color:var(--gold)}
+#lk .strip{display:flex;gap:14px;color:#c4cbd7;font-variant-numeric:tabular-nums}
+#lk .strip b{color:#7f8a9c;font-weight:500;margin-right:5px}
+#lk .emab{background:#0d1422;border:1px solid #1f2a3d;color:#c4cbd7;padding:5px 9px;border-radius:5px;font-size:11px;margin-left:6px}
+#lk .emab[aria-pressed=true]{border-color:#e0b04a;color:#e0b04a}
+#lk .legend{position:absolute;left:14px;top:8px;z-index:3;font-size:11px;color:#7f8a9c;display:flex;gap:12px;pointer-events:none}
+#lk .legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:5px}
+#lk .act.t{background:rgba(224,176,74,.16);color:#e0b04a}#lk .act.h{background:rgba(201,162,39,.12);color:#c9a227}
+#lk .grp{flex:none;display:flex;flex-direction:column;justify-content:center;align-items:center;width:26px;color:#7f8a9c;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;writing-mode:vertical-rl;transform:rotate(180deg);border-left:1px solid #1a2436;margin-left:4px;padding-left:4px}
+#lk .kg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#lk .kg>div{background:#0b111d;border:1px solid #182233;border-radius:7px;padding:8px 10px}
+#lk .kg .l{font-size:9.5px;letter-spacing:.12em;color:#7f8a9c;text-transform:uppercase}
+#lk .kg .v{font-size:19px;font-weight:700;margin:3px 0 2px}
+#lk .kg .s{font-size:11px;color:#9aa5b6;line-height:1.3}
+#lk .para{color:#c4cbd7;line-height:1.5;margin-bottom:6px}
+#lk .fhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#lk .fhead b{font-family:'Cormorant Garamond',serif;font-size:28px;color:#fff}
+@keyframes lkfu{from{color:#36c08a}to{color:#e8ecf3}}@keyframes lkfd{from{color:#e5604f}to{color:#e8ecf3}}
+#lk .flash-up{animation:lkfu 1.2s ease-out}#lk .flash-dn{animation:lkfd 1.2s ease-out}
+.lktoast.t{border-color:#e0b04a}
+#lk .sec{padding:12px 14px;border-bottom:1px solid #141d2c}
+#lk .sec h4{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#7f8a9c;margin-bottom:10px;font-weight:600}
+#lk .gauges{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#lk .gauge{text-align:center}
+#lk .gauge .gl{font-size:10px;letter-spacing:.14em;color:#7f8a9c;text-transform:uppercase}
+#lk .net{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:8px 10px;background:#0b111d;border:1px solid #182233;border-radius:8px}
+#lk .net b{font-size:20px}
+#lk .rd{display:flex;gap:9px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed #131c2b}
+#lk .rd:last-child{border-bottom:none}
+#lk .bd{flex:none;min-width:30px;text-align:center;border-radius:5px;font-weight:700;font-size:11px;padding:2px 0;border:1px solid}
+#lk .bd.p{color:#36c08a;border-color:#36c08a;background:rgba(54,192,138,.12)}#lk .bd.n{color:#e5604f;border-color:#e5604f;background:rgba(229,96,79,.12)}#lk .bd.z{color:#e0b04a;border-color:#e0b04a;background:rgba(224,176,74,.1)}
+#lk .rd .tx{flex:1;color:#c4cbd7;line-height:1.35}
+#lk .rd .df{flex:none;font-weight:700;font-variant-numeric:tabular-nums}
+#lk .mrow{display:flex;gap:9px;align-items:flex-start;padding:4px 0;color:#c4cbd7;line-height:1.35}
+#lk .mrow i{flex:none;width:9px;height:9px;border-radius:50%;margin-top:4px}
+#lk .mix{color:#7f8a9c;font-size:12px;margin-top:6px;line-height:1.45}
+#lk .nw{padding:8px 0;border-bottom:1px solid #121a28}
+#lk .nw .m{font-size:11px;color:#7f8a9c;display:flex;gap:8px;align-items:center}
+#lk .nw .m b{color:#9db9f7}
+#lk .nw a,#lk .nw .t{color:#dfe5ee;text-decoration:none;display:block;margin:3px 0 5px;line-height:1.35}
+#lk .nw a:hover{color:#fff;text-decoration:underline}
+#lk .tg{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:10px;border:1px solid;margin:0 4px 3px 0}
+#lk .tg.p{color:#36c08a;border-color:rgba(54,192,138,.5)}#lk .tg.n{color:#e5604f;border-color:rgba(229,96,79,.5)}#lk .tg.z{color:#e0b04a;border-color:rgba(224,176,74,.5)}
+#lk .tape{grid-column:1;grid-row:2;display:flex;flex-direction:column;min-height:0}
+#lk .cards{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;flex:1;align-items:stretch}
+#lk .card{flex:none;width:200px;justify-content:center;background:#0b111d;border:1px solid #1a2436;border-radius:9px;padding:9px 11px;cursor:pointer;text-align:left;color:inherit;display:flex;flex-direction:column;gap:4px}
+#lk .card:hover,#lk .card.sel{border-color:var(--gold)}
+#lk .card .r1{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#7f8a9c}
+#lk .card .r2{display:flex;align-items:baseline;gap:8px}
+#lk .card .r2 b{font-size:17px;color:#fff}
+#lk .card .r3{font-size:11px;color:#9aa5b6}
+#lk .act{font-weight:700;font-size:10.5px;letter-spacing:.12em;padding:2px 7px;border-radius:4px}
+#lk .act.b{background:rgba(54,192,138,.16);color:#36c08a}#lk .act.s{background:rgba(229,96,79,.16);color:#e5604f}#lk .act.o{background:rgba(91,141,239,.16);color:#9db9f7}
+#lk .empty2{color:#7f8a9c;padding:14px}
+#lk .scn{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#lk .scn>div{background:#0b111d;border:1px solid #182233;border-radius:7px;padding:7px 6px;text-align:center}
+#lk .scn .l{font-size:10px;letter-spacing:.08em;color:#7f8a9c;text-transform:uppercase}
+#lk .scn .v{font-size:17px;font-weight:700;margin:2px 0}
+#lk .scn .s{font-size:10.5px;color:#9aa5b6;line-height:1.25}
+#lk details summary{cursor:pointer;color:#7f8a9c;font-size:12px;margin-top:8px}
+#lk .divd{flex:none;width:1px;background:#1a2436;margin:4px 4px}
+#lkToasts{position:fixed;top:56px;right:16px;z-index:70;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.lktoast{pointer-events:auto;width:300px;background:#0b111d;border:1px solid #36c08a;border-left-width:5px;border-radius:10px;padding:12px 14px;color:#dfe5ee;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:lkin .25s ease-out}
+.lktoast.s{border-color:#e5604f}
+.lktoast .h{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.12em;color:#7f8a9c;text-transform:uppercase}
+.lktoast .b{font-size:18px;margin:4px 0 2px}.lktoast .b b{font-family:'Cormorant Garamond',serif;font-size:24px}
+.lktoast .c{font-size:12px;color:#9aa5b6}
+#lk #lkToasts{position:fixed;top:136px;left:14px;right:auto;z-index:70}
+@media (max-width:900px){#lk #lkToasts{right:12px;top:52px}}
+@keyframes lkin{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:900px){#lk .grid{grid-template-columns:1fr;grid-template-rows:56vh 190px auto;overflow:auto}#lk .right{grid-row:auto;grid-column:1;overflow:visible}#lk .tape{grid-row:2}#lk .bar .hide-s{display:none}#lk{overflow:auto}}
 </style>
 </head>
 <body>
@@ -161,6 +271,7 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
 <div class="hwrap">
 <div class="brand">L'Argent Parle</div>
 <nav aria-label="Main" id="nav">
+<button data-tab="lockin">Lock-in</button>
 <button data-tab="analysis">Market Outlook</button>
 <button data-tab="screener">Screener</button>
 <button data-tab="ng">Neg Gamma</button>
@@ -269,6 +380,14 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
 </section>
 
 <!-- BACKTEST -->
+<!-- LOCK-IN -->
+<section id="tab-lockin" hidden>
+<div class="lkgate">
+<button class="lkbtn" id="lkGo" aria-label="Lock in: open the live terminal">Lock in<small>LIVE TERMINAL</small></button>
+<p>Full screen: the chart on the left, the macro gauge on the right, news read against the macro, and every signal the moment it fires. Tap a signal to open it on the chart.</p>
+</div>
+</section>
+
 <section id="tab-backtest" hidden>
 <div style="display:flex;flex-direction:column;gap:20px">
 <div class="tiles">
@@ -300,6 +419,29 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
 </div>
 </section>
 </main>
+<div id="lk" hidden role="dialog" aria-label="Lock-in terminal">
+<div class="bar">
+<span class="brand2">Lock-in</span><span class="live" id="lkLive"><i></i><span id="lkLiveT">LIVE</span></span>
+<span class="hide-s" id="lkClock" style="color:#c4cbd7;font-variant-numeric:tabular-nums"></span>
+<span class="hide-s" id="lkMkt" style="color:#7f8a9c"></span>
+<span class="hide-s strip" id="lkStrip"></span>
+<span class="sp hide-s" id="lkUpd" style="color:#7f8a9c"></span>
+<button id="lkSound" aria-pressed="false" title="Beep on new signals">Sound</button>
+<button id="lkExit" title="Exit (Esc)">Exit ✕</button>
+</div>
+<div class="grid">
+<div class="pane">
+<div class="chead"><span class="tk" id="lkTk">–</span><span class="px" id="lkPx"></span><span class="st" id="lkSt"></span>
+<form class="tkf" id="lkTkf" style="margin-left:12px"><input id="lkTkIn" placeholder="Ticker" aria-label="Ticker"></form>
+<div class="tfb" id="lkTf" role="group" aria-label="Timeframe"></div><button class="emab" id="lkEma" aria-pressed="true" title="EMA lines">EMA</button></div>
+<div class="chartwrap"><div id="lkChart"></div><div class="sigbar" id="lkSig"></div></div>
+</div>
+<div class="pane right"><div class="rtabs" role="tablist"><button data-rt="macro" aria-selected="true">Macro</button><button data-rt="flip" aria-selected="false">Flip stats</button></div><div id="lkRight" class="rbody"></div><div id="lkFlip" class="rbody" hidden></div></div>
+<div class="pane tape"><div class="ph2">Open trades · signals · didn't make the basket <b id="lkTapeN"></b><span style="margin-left:auto">tap a card: chart + flip stats</span></div><div class="cards" id="lkCards"></div></div>
+</div>
+<div id="lkToasts" aria-live="polite"></div>
+</div>
+
 
 <script src="/static/lightweight-charts.standalone.production.js"></script>
 <script>
@@ -331,7 +473,7 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
   $('logoutBtn').addEventListener('click', function () { fetchRetry('/api/logout', { method: 'POST' }, 1).catch(function () {}).then(showLogin); });
 
   // ---------------------------------------------------------------- tabs
-  var TITLES = { screener: ['Screener', 'Vector flips on the names the options market is watching.'], analysis: ['Market Outlook', 'The 09:00 report: markets, macro, the calendar and our books, then the day\u2019s expected ranges.'], small: ['Small Caps', 'The sub-$5 daily-flip book from Discord: what it holds, how each position is doing, and every closed trade.'], ng: ['Neg Gamma', 'Options-model screener: dealer gamma, put/call volume, skew and charm on the options-ratio names, with the vector state.'], macro: ['Macro', 'Large-cap grade, market state and what history says for today\u2019s state.'], news: ['News & Events', 'Headlines for the names we hold or watch, 8-K filings, the economic calendar and earnings dates.'],
+  var TITLES = { lockin: ['Lock-in', 'The live terminal: chart, macro gauge, news against the macro, and every signal as it fires.'], screener: ['Screener', 'Vector flips on the names the options market is watching.'], analysis: ['Market Outlook', 'The 09:00 report: markets, macro, the calendar and our books, then the day\u2019s expected ranges.'], small: ['Small Caps', 'The sub-$5 daily-flip book from Discord: what it holds, how each position is doing, and every closed trade.'], ng: ['Neg Gamma', 'Options-model screener: dealer gamma, put/call volume, skew and charm on the options-ratio names, with the vector state.'], macro: ['Macro', 'Large-cap grade, market state and what history says for today\u2019s state.'], news: ['News & Events', 'Headlines for the names we hold or watch, 8-K filings, the economic calendar and earnings dates.'],
     charts: ['Charts', 'Vector, THOD / TLOD and quantile bands, each on its own timeframe.'], history: ['History', 'Every live trade, at the rule’s fills.'], backtest: ['Backtest', 'The screener against the indexes, 2019 – 2026.'] };
   var tab = 'screener';
   function setTab(t) {
@@ -372,6 +514,7 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
       return '<tr><td><button class="tk" data-tk="' + esc(p.base) + '">' + esc(p.name) + '</button>' + (p.selling ? ' <span class="dn" style="font-size:11px;letter-spacing:.08em">SELL SIGNAL · OUT AT THIS BAR&rsquo;S OPEN</span>' : '') + '</td><td>' + esc(p.entry) + '</td><td class="' + (lockd ? 'inprof' : 'dn') + '"' + (lockd ? ' title="stop is above entry: profit locked"' : '') + '>' + esc(p.stop) + '</td><td>' + esc(p.last) + (p.ext != null && !p.selling ? '<br><small style="color:var(--muted)">' + esc(p.ext_lab) + ' ' + esc(p.ext) + '</small>' : '') + '</td><td class="r ' + cls(p.pnl) + '" style="font-weight:600">' + pct(p.pnl) + (p.ext != null && !p.selling ? '<br><small class="' + cls(p.ext_pnl) + '" style="font-weight:400">' + pct(p.ext_pnl) + '</small>' : '') + '</td><td class="r">' + pct(p.peak) + '</td></tr>';
     }).join('');
     SNAPS = S; try { renderSmall(S); } catch (ex) { console.log(ex); }
+    try { if (LK.open) lkRender(S); } catch (ex) { console.log(ex); }
     [renderOutlook, renderNG, renderMacro, renderNews].forEach(function (f) { try { f(S); } catch (ex) { console.log(ex); } });
     var G = S.signals || [];
     $('sigList').innerHTML = G.length ? G.map(function (s) {
@@ -597,7 +740,7 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
     $('hcB').textContent = L(HC.book); $('hcQ').textContent = L(HC.qqq); $('hcS').textContent = L(HC.spy);
   }
   // Dec 17 2026 (Rey): never show a blank tab - keep the last good snapshot in this browser and fill any section the server copy lacks
-  var KEEP = ['books', 'news', 'ng', 'outlook_archive', 'history', 'positions', 'watch', 'analysis', 'ranges'];
+  var KEEP = ['books', 'news', 'ng', 'outlook_archive', 'history', 'positions', 'watch', 'analysis', 'ranges', 'lockin'];
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function mergeSnap(S, P) {
@@ -978,6 +1121,271 @@ nav a.navlink{display:inline-flex;align-items:center;padding:10px 14px;min-heigh
   // ---------------------------------------------------------------- boot
   var t0 = 'analysis'; try { t0 = localStorage.getItem('lap_tab') || t0; } catch (e) {}
   var booted = false;
+  // ---------------------------------------------------------------- Lock-in terminal (Dec 17 2026): chart left, macro gauge right, news vs macro, every signal
+  var LK = { open: false, tk: null, tf: '15m', sel: null, seen: null, chart: null, cs: null, vs: null, e1: null, e2: null, lines: [], timer: null, clock: null, ptimer: null, sound: false, bars: null, seq: 0, ema: true, live: [], px: {}, pxT: 0, rt: 'macro', selSig: null };
+  try { LK.sound = localStorage.getItem('lap_lk_sound') === '1'; LK.ema = localStorage.getItem('lap_lk_ema') !== '0'; } catch (e) {}
+  var EMA_LEN = [50, 200];                                                  // same lines as the Discord signal chart (EMA50 / EMA200 on the bars shown)
+  function lkSigId(s) { return s.id || (s.ticker + '|' + s.action + '|' + s.time); }
+  function etNow() {                                                        // ET wall clock as parts + unix seconds of naive ET (the chart's time base)
+    var f = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', weekday: 'short' }).formatToParts(new Date()), o = {};
+    f.forEach(function (x) { o[x.type] = x.value; });
+    var t = Date.UTC(+o.year, +o.month - 1, +o.day, +o.hour, +o.minute, +o.second) / 1000;
+    return { t: t, m: +o.hour * 60 + +o.minute, wd: o.weekday, day: o.year + '-' + o.month + '-' + o.day, hm: o.hour + ':' + o.minute };
+  }
+  function lkFeed(S) {                                                       // the stored feed (flip reads, touches) + today's log + this screen's own live touches, newest first
+    var L = ((S && S.lockin && S.lockin.feed) || []).slice(), day = S && S.asof ? String(S.asof).slice(0, 10) : '', ids = {};
+    L.forEach(function (z) { ids[z.id] = 1; });
+    var near = function (tk, act, hm) { var m = lkUTC(day + ' ' + hm); return L.some(function (z) { return z.tk === tk && z.action === act && Math.abs((lkUTC(z.t) || 0) - m) <= 900; }); };
+    (S && S.signals || []).forEach(function (s) { if (!near(s.ticker, s.action, s.time)) L.push({ id: s.ticker + '|' + s.action + '|' + day + ' ' + s.time, t: day + ' ' + s.time + ':00', tk: s.ticker, base: String(s.ticker).split(' ')[0], action: s.action, price: parseFloat(s.price), pnl: s.pnl, tf: /1h/.test(s.ticker) ? '1h' : '15m' }); });
+    LK.live.forEach(function (z) { if (!ids[z.id]) L.push(z); });
+    return L.sort(function (a, b) { return a.t < b.t ? 1 : -1; });
+  }
+  function actCls(a) { return a === 'BUY' ? 'b' : a === 'SELL' ? 's' : a === 'TOUCH' ? 't' : a === 'STOPTOUCH' ? 's' : a === 'OPEN' ? 'h' : 'o'; }
+  function actLbl(a) { return a === 'STOPTOUCH' ? 'STOP TOUCH' : a; }
+  function sigLine(z) {
+    if (z.action === 'BUY') return (z.fg != null ? 'flip grade ' + z.fg + '/4' : z.tf + ' flip') + ((z.flags || []).length ? ' · ' + esc(z.flags.join(' · ')) : '') + (z.stop != null ? ' · stop ' + Number(z.stop).toFixed(2) : '');
+    if (z.action === 'TOUCH') return 'touched the vector ' + (z.lvl != null ? Number(z.lvl).toFixed(2) : '') + ' · wait for the close';
+    if (z.action === 'STOPTOUCH') return 'at its stop ' + (z.lvl != null ? Number(z.lvl).toFixed(2) : '') + ' · sells on a close below';
+    if (z.action === 'SELL') return z.pnl != null ? '<span class="' + cls(z.pnl) + '">' + pct(z.pnl, 1) + '</span> on the trade' : 'vector exit';
+    return (z.entry ? 'entry ' + esc(z.entry) : '') + (z.stop ? ' · stop ' + esc(z.stop) : '') + (z.pnl != null ? ' · <span class="' + cls(z.pnl) + '">' + pct(z.pnl, 2) + '</span>' : '');
+  }
+  function livePnl(base, entry, fallback) { var p = LK.px[base]; return p && entry ? (p / parseFloat(entry) - 1) * 100 : fallback; }
+  function lkCards(S) {
+    var F = lkFeed(S), P = (S && S.positions) || [], H = (S && S.lockin && S.lockin.hm) || [], h = '';
+    if (P.length) h += '<span class="grp">Open</span>' + P.map(function (p) {
+      var pl = livePnl(p.base, p.entry, p.pnl), lp = LK.px[p.base];
+      return '<button class="card' + (LK.sel === 'pos|' + p.name ? ' sel' : '') + '" data-pos="' + esc(p.name) + '"><div class="r1"><span class="act h">' + (p.selling ? 'SELLING' : 'OPEN') + '</span><span class="' + cls(pl) + '">' + pct(pl, 2) + '</span></div><div class="r2"><b>' + esc(p.name) + '</b><span>' + (lp ? lp.toFixed(2) : esc(p.last)) + '</span></div><div class="r3">entry ' + esc(p.entry) + ' · stop ' + esc(p.stop) + '</div></button>';
+    }).join('');
+    h += '<span class="grp">Signals</span>' + (F.length ? F.slice(0, 40).map(function (z) {
+      var id = lkSigId(z);
+      return '<button class="card' + (LK.sel === id ? ' sel' : '') + '" data-id="' + esc(id) + '"><div class="r1"><span class="act ' + actCls(z.action) + '">' + actLbl(z.action) + '</span><span>' + esc((z.t || '').slice(5, 16)) + '</span></div>' +
+        '<div class="r2"><b>' + esc(z.tk) + '</b><span>' + (z.price != null ? Number(z.price).toFixed(2) : '') + '</span></div><div class="r3">' + sigLine(z) + '</div></button>';
+    }).join('') : '<div class="empty2">No signals yet today.</div>');
+    if (H.length) h += '<span class="grp">Missed basket</span>' + H.map(function (z) {
+      var pl = livePnl(z.base, z.entry, z.pnl), lp = LK.px[z.base];
+      return '<button class="card' + (LK.sel === 'hm|' + z.tk ? ' sel' : '') + '" data-hm="' + esc(z.tk) + '"><div class="r1"><span class="act o">#' + z.rank + (z.ratio != null ? ' · ratio ' + z.ratio.toFixed(2) : '') + '</span><span class="' + cls(pl) + '">' + pct(pl, 2) + '</span></div><div class="r2"><b>' + esc(z.tk) + '</b><span>' + (lp ? lp.toFixed(2) : z.last) + '</span></div><div class="r3">flipped ' + esc((z.t0 || '').slice(5)) + ' @ ' + z.entry + ' · stop ' + z.stop + '</div></button>';
+    }).join('');
+    var c = $('lkCards'), sl = c.scrollLeft; c.innerHTML = h; c.scrollLeft = sl;
+    $('lkTapeN').textContent = P.length + ' open · ' + F.length + ' signals · ' + H.length + ' missed';
+  }
+  function lkEnsureChart() {
+    if (LK.chart || !LW) return !!LK.chart;
+    LK.chart = LW.createChart($('lkChart'), Object.assign({}, THEME, { autoSize: true, layout: { background: { color: '#070b14' }, textColor: '#7f8a9c', fontFamily: 'Inter, sans-serif', fontSize: 11 },
+      grid: { vertLines: { color: 'rgba(91,141,239,0.05)' }, horzLines: { color: 'rgba(91,141,239,0.06)' } } }));
+    LK.cs = LK.chart.addCandlestickSeries({ borderVisible: false });
+    LK.vs = LK.chart.addLineSeries({ lineWidth: 2, lineType: LW.LineType.WithSteps, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+    LK.e1 = LK.chart.addLineSeries({ lineWidth: 1, color: '#e0b04a', priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+    LK.e2 = LK.chart.addLineSeries({ lineWidth: 1, color: '#9aa5b6', lineStyle: 0, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+    var lg = document.createElement('div'); lg.className = 'legend'; lg.id = 'lkLegend'; $('lkChart').parentNode.appendChild(lg);
+    return true;
+  }
+  function emaArr(B, n) { var k = 2 / (n + 1), out = [], e = null; B.forEach(function (b) { e = e == null ? b.c : b.c * k + e * (1 - k); out.push(e); }); return out; }
+  function lkEma() {
+    if (!LK.bars) return; var B = LK.bars;
+    [LK.e1, LK.e2].forEach(function (sr, i) { var A = emaArr(B, EMA_LEN[i]); sr.setData(LK.ema ? B.map(function (b, j) { return j < Math.min(EMA_LEN[i], 20) ? { time: b.t } : { time: b.t, value: A[j] }; }) : []); });
+    $('lkLegend').innerHTML = '<span><i style="background:#5b8def"></i>vector</span>' + (LK.ema ? '<span><i style="background:#e0b04a"></i>EMA ' + EMA_LEN[0] + '</span><span><i style="background:#9aa5b6"></i>EMA ' + EMA_LEN[1] + '</span>' : '');
+  }
+  function lkUTC(s) { var m = /^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/.exec(s || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) / 1000 : null; }
+  function lkTfButtons() { $('lkTf').innerHTML = ['5m', '15m', '1h', '4h', 'D'].map(function (t) { return '<button data-tf="' + t + '" aria-pressed="' + (LK.tf === t) + '">' + t + '</button>'; }).join(''); }
+  function candle(b) { var up = b.c >= b.o, col = b.r === 1 ? (up ? '#5b8def' : '#3a62b0') : b.r === -1 ? (up ? '#b24b63' : '#ef6f8a') : '#6b7280'; return { time: b.t, open: b.o, high: b.h, low: b.l, close: b.c, color: col, borderColor: col, wickColor: col }; }
+  function lkLoad(tk, tf, sig) {
+    LK.tk = tk; LK.tf = tf || LK.tf; LK.selSig = sig || null; lkTfButtons(); var my = ++LK.seq;
+    $('lkTk').textContent = tk; $('lkPx').textContent = ''; $('lkSt').textContent = 'loading…';
+    if (!lkEnsureChart()) { $('lkSt').textContent = 'chart library failed to load'; return; }
+    var vtf = (LK.tf === '5m' || LK.tf === '15m') ? '15m' : LK.tf;
+    getJSON('/api/site/chart?ticker=' + encodeURIComponent(tk) + '&tf=' + LK.tf + '&vtf=' + vtf).then(function (j) {
+      if (my !== LK.seq) return;
+      if (!j.success) { $('lkSt').textContent = j.error || 'no data'; LK.cs.setData([]); LK.vs.setData([]); LK.bars = null; return; }
+      var B = j.bars; LK.bars = B; LK.vtf = vtf;
+      LK.cs.setData(B.map(candle));
+      LK.vs.setData(B.map(function (b) { return b.v == null ? { time: b.t } : { time: b.t, value: b.v, color: b.r === 1 ? '#5b8def' : '#ef6f8a' }; }));
+      lkEma(); lkHead(); lkMarks(); if (LK.px[tk]) lkTick();
+      LK.chart.timeScale().fitContent(); if (B.length > 160) LK.chart.timeScale().setVisibleLogicalRange({ from: B.length - 160, to: B.length + 4 });
+    }).catch(function () { if (my === LK.seq) $('lkSt').textContent = 'could not load ' + tk; });
+  }
+  function lkHead() {
+    var B = LK.bars, L = B && B[B.length - 1]; if (!L) return; var p = LK.px[LK.tk] || L.c;
+    $('lkPx').textContent = p.toFixed(2);
+    $('lkSt').textContent = 'vector ' + LK.vtf + ' ' + (L.r === 1 ? 'bull' : L.r === -1 ? 'bear' : '–') + (L.v != null ? (L.r === 1 ? ' · line ' : ' · line ') + L.v.toFixed(2) : '') + (LK.px[LK.tk] ? ' · Webull live' : '');
+  }
+  function lkTick() {                                                       // Webull price into the forming candle (intraday charts)
+    var B = LK.bars, p = LK.px[LK.tk]; if (!B || !B.length || !p || LK.tf === 'D' || LK.tf === '4h') { lkHead(); return; }
+    var sec = { '5m': 300, '15m': 900, '1h': 3600 }[LK.tf], L = B[B.length - 1], now = etNow().t;
+    if (now >= L.t + sec && LK.tf !== '1h') { var t0 = Math.floor(now / sec) * sec; if (now - t0 < sec && t0 > L.t) { L = { t: t0, o: L.c, h: Math.max(L.c, p), l: Math.min(L.c, p), c: p, r: L.r, v: L.v }; B.push(L); } }
+    else if (now < L.t + sec) { L.c = p; L.h = Math.max(L.h, p); L.l = Math.min(L.l, p); }
+    else { lkHead(); return; }
+    LK.cs.update(candle(L)); if (L.v != null) LK.vs.update({ time: L.t, value: L.v, color: L.r === 1 ? '#5b8def' : '#ef6f8a' });
+    if (LK.ema) [LK.e1, LK.e2].forEach(function (sr, i) { var A = emaArr(B, EMA_LEN[i]); sr.update({ time: L.t, value: A[A.length - 1] }); });
+    var el = $('lkPx'), old = parseFloat(el.textContent); lkHead(); if (old && old !== p) { el.className = 'px'; void el.offsetWidth; el.className = 'px ' + (p > old ? 'flash-up' : 'flash-dn'); }
+  }
+  function lkMarks() {
+    if (!LK.cs || !LK.bars) return; LK.lines.forEach(function (l) { try { LK.cs.removePriceLine(l); } catch (e) {} }); LK.lines = [];
+    var T = LK.bars.map(function (b) { return b.t; }), snap = function (t) { if (t == null || !T.length || t < T[0]) return null; var lo = 0, hi = T.length - 1; while (lo < hi) { var m = (lo + hi + 1) >> 1; if (T[m] <= t) lo = m; else hi = m - 1; } return T[lo]; };
+    var mk = [];
+    lkFeed(SNAPS).forEach(function (z) {
+      if (z.base !== LK.tk && z.tk !== LK.tk) return; var t = snap(lkUTC(z.bar || z.t)); if (t == null) return;
+      var b = z.action === 'BUY', tc = z.action === 'TOUCH' || z.action === 'STOPTOUCH';
+      mk.push(tc ? { time: t, position: z.action === 'TOUCH' ? 'aboveBar' : 'belowBar', color: '#e0b04a', shape: 'circle', text: 'touch' } : { time: t, position: b ? 'belowBar' : 'aboveBar', color: b ? '#36c08a' : '#e5604f', shape: b ? 'arrowUp' : 'arrowDown', text: (b ? 'BUY ' : 'SELL ') + (z.price != null ? Number(z.price).toFixed(2) : '') });
+    });
+    mk.sort(function (a, b) { return a.time - b.time; }); try { LK.cs.setMarkers(mk); } catch (e) {}
+    var s = LK.selSig, bar = $('lkSig');
+    if (s) {
+      var ent = s.entry || (s.action === 'BUY' ? s.price : null), stp = s.stop, lvl = s.lvl;
+      if (ent) LK.lines.push(LK.cs.createPriceLine({ price: Number(ent), color: '#c9a227', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'entry' }));
+      if (stp) LK.lines.push(LK.cs.createPriceLine({ price: Number(stp), color: '#e5604f', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'stop' }));
+      if (lvl && !stp) LK.lines.push(LK.cs.createPriceLine({ price: Number(lvl), color: '#e0b04a', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'vector' }));
+      bar.className = 'sigbar on'; bar.innerHTML = '<span class="act ' + actCls(s.action) + '">' + actLbl(s.action || 'OPEN') + '</span><b>' + esc(s.tk || LK.tk) + '</b><span>' + sigLine(s) + '</span>' + (s.net != null ? '<span>flip reads net <b class="' + cls(s.net) + '">' + (s.net > 0 ? '+' : '') + s.net + '</b></span>' : '');
+    } else { bar.className = 'sigbar'; bar.innerHTML = ''; }
+  }
+  function lkRt(t) { LK.rt = t; document.querySelectorAll('#lk .rtabs button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.rt === t); }); $('lkRight').hidden = t !== 'macro'; $('lkFlip').hidden = t !== 'flip'; }
+  function lkFlipStats(z, extra) {                                          // the flip read stored with the signal: grade, KPIs, reads for / against with their difference, story, risk, good end
+    var h = '<div class="sec"><div class="fhead"><b>' + esc(z.tk) + '</b><span class="act ' + actCls(z.action) + '">' + actLbl(z.action) + '</span><span style="color:#7f8a9c">' + esc(z.tf || '') + ' · ' + esc((z.t || '').slice(0, 16)) + ' ET</span></div>' +
+      ((z.flags || []).length ? '<div style="margin-top:8px">' + z.flags.map(function (f) { return '<span class="tg ' + (/Crowded/.test(f) ? 'n' : 'p') + '">' + esc(f) + '</span>'; }).join('') + '</div>' : '') + (extra || '') + '</div>';
+    if ((z.kpi || []).length) h += '<div class="sec"><h4>The flip</h4><div class="kg">' + z.kpi.map(function (k) { return '<div><div class="l">' + esc(k[0]) + '</div><div class="v" style="color:' + esc(k[3] || '#e8ecf3') + '">' + esc(k[1]) + '</div><div class="s">' + esc(k[2] || '') + '</div></div>'; }).join('') + '</div></div>';
+    else if (z.fg != null) h += '<div class="sec"><h4>The flip</h4><div class="kg"><div><div class="l">Flip grade</div><div class="v">' + z.fg + '/4</div><div class="s">' + esc(z.parts || '') + '</div></div><div><div class="l">Flip reads net</div><div class="v ' + cls(z.net) + '">' + (z.net > 0 ? '+' : '') + z.net + '</div></div></div></div>';
+    var rl = function (L, ttl) { return L && L.length ? '<div class="sec"><h4>' + ttl + ' · difference per trade</h4>' + L.map(function (x) { var c = x.v > 0 ? 'p' : x.v < 0 ? 'n' : 'z'; return '<div class="rd"><span class="bd ' + c + '">' + (x.v > 0 ? '+' : '') + x.v + '</span><span class="tx">' + esc(x.s) + '</span><span class="df ' + (x.d > 0 ? 'up' : 'dn') + '">' + (x.d > 0 ? '+' : '') + Number(x.d).toFixed(2) + 'pp</span></div>'; }).join('') + '</div>' : ''; };
+    h += rl(z.pros, 'For it') + rl(z.cons, 'Against it');
+    [['story', 'Story'], ['risk', 'Risk'], ['good', 'Good end']].forEach(function (k) { if ((z[k[0]] || []).length) h += '<div class="sec"><h4>' + k[1] + '</h4>' + z[k[0]].map(function (t) { return '<p class="para">' + esc(t) + '</p>'; }).join('') + '</div>'; });
+    if (z.bottom) h += '<div class="sec"><h4>Bottom line</h4><p class="para">' + esc(z.bottom) + '</p></div>';
+    if (!(z.kpi || []).length && z.fg == null && /BUY|SELL|TOUCH/.test(z.action || '')) h += '<div class="sec"><div class="empty2" style="padding:0">' + (z.action === 'TOUCH' ? 'A touch is a heads-up: the BUY and its flip stats come with the 15m close if it holds above the vector.' : z.action === 'STOPTOUCH' ? 'Price is at the stop. The sale happens only on a bar close below it.' : 'No flip read was stored with this signal (it fired before the Lock-in feed started).') + '</div></div>';
+    return h;
+  }
+  function lastBuy(base) { return lkFeed(SNAPS).filter(function (z) { return z.base === base && z.action === 'BUY'; })[0]; }
+  function lkShowFlip(z, extra) { $('lkFlip').innerHTML = lkFlipStats(z, extra); $('lkFlip').scrollTop = 0; lkRt('flip'); }
+  function lkSelectId(id) {
+    var z = lkFeed(SNAPS).filter(function (x) { return lkSigId(x) === id; })[0]; if (!z) return;
+    LK.sel = id; lkCards(SNAPS); lkLoad(z.base || String(z.tk).split(' ')[0], z.tf === '1h' ? '1h' : '15m', z);
+    var b = z.action !== 'BUY' ? lastBuy(z.base) : null;
+    lkShowFlip(z.action === 'BUY' || !b ? z : b, z.action !== 'BUY' && b ? '<p class="para" style="margin-top:8px;color:#e0b04a">' + actLbl(z.action) + ' at ' + (z.price != null ? Number(z.price).toFixed(2) : '') + ' (' + esc((z.t || '').slice(5, 16)) + '). Stats below are from its last BUY.</p>' : '');
+  }
+  function lkSelectPos(name, hm) {
+    var S = SNAPS || {}, p = hm ? ((S.lockin || {}).hm || []).filter(function (x) { return x.tk === name; })[0] : (S.positions || []).filter(function (x) { return x.name === name; })[0]; if (!p) return;
+    var base = p.base, tf = /1h/.test(name) ? '1h' : '15m', pl = livePnl(base, p.entry, p.pnl), sd = p.stop && p.entry ? (parseFloat(p.stop) / (LK.px[base] || parseFloat(p.last)) - 1) * 100 : null;
+    LK.sel = (hm ? 'hm|' : 'pos|') + name; lkCards(SNAPS);
+    lkLoad(base, tf, { action: hm ? 'MISSED' : 'OPEN', tk: name, entry: p.entry, stop: p.stop, pnl: pl });
+    var ex = '<div class="kg" style="margin-top:10px"><div><div class="l">' + (hm ? 'If it had a slot' : 'Open P&L') + '</div><div class="v ' + cls(pl) + '">' + pct(pl, 2) + '</div><div class="s">entry ' + esc(p.entry) + (hm ? ' · rank #' + p.rank + ' by ratio' : '') + '</div></div><div><div class="l">To the stop</div><div class="v dn">' + (sd == null ? '–' : pct(sd, 2)) + '</div><div class="s">stop ' + esc(p.stop) + '</div></div></div>';
+    var b = lastBuy(base);
+    if (b) lkShowFlip(b, ex); else lkShowFlip({ tk: name, action: hm ? 'MISSED' : 'OPEN', tf: tf, t: hm ? p.t0 : '' }, ex + '<p class="para" style="margin-top:8px;color:#7f8a9c">Its flip fired before the Lock-in feed started, so no flip read is stored.</p>');
+  }
+  function lkBeep() { try { var a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(0.0001, a.currentTime); g.gain.exponentialRampToValueAtTime(0.25, a.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.35); o.start(); o.stop(a.currentTime + 0.4); } catch (e) {} }
+  function lkToast(z) {
+    var tc = z.action === 'TOUCH', d = document.createElement('div'); d.className = 'lktoast' + (z.action === 'BUY' ? '' : tc ? ' t' : ' s');
+    var hd = z.action === 'BUY' ? 'New buy signal' : tc ? 'Touched the vector' : z.action === 'STOPTOUCH' ? 'At its stop' : 'Exit signal';
+    d.innerHTML = '<div class="h"><span>' + hd + '</span><span>' + esc((z.t || '').slice(11, 16)) + ' ET</span></div><div class="b"><b>' + esc(z.tk) + '</b> ' + (z.price != null ? Number(z.price).toFixed(2) : '') + '</div><div class="c">' + sigLine(z) + ' · tap to open</div>';
+    d.onclick = function () { lkSelectId(lkSigId(z)); d.remove(); };
+    var box = $('lkToasts'); box.insertBefore(d, box.firstChild); while (box.children.length > 4) box.lastChild.remove(); setTimeout(function () { d.remove(); }, 15000);
+    if (LK.sound) lkBeep();
+  }
+  function lkTouches() {                                                    // Webull price vs every watched vector level: bear names -> touch of the flip trigger, held / missed -> touch of the stop
+    var S = SNAPS || {}, L = (S.lockin || {}).levels || [], E = etNow(); if (/Sat|Sun/.test(E.wd) || E.m < 240 || E.m >= 960) return;
+    var bar = E.day + ' ' + ('0' + Math.floor(E.m / 60)).slice(-2) + ':' + ('0' + (Math.floor(E.m % 60 / 15) * 15)).slice(-2), fresh = [];
+    L.forEach(function (v) {
+      var p = LK.px[v.base]; if (!p || v.lvl == null) return;
+      var hit = v.kind === 'trig' ? p >= v.lvl : p <= v.lvl; if (!hit) return;
+      var act = v.kind === 'trig' ? 'TOUCH' : 'STOPTOUCH', id = v.tk + '|' + act + '|' + bar;
+      if (LK.seen[id] || LK.live.some(function (z) { return z.id === id; })) return;
+      var z = { id: id, t: E.day + ' ' + E.hm + ':' + ('0' + new Date().getSeconds()).slice(-2), bar: bar, tk: v.tk, base: v.base, action: act, tf: /1h/.test(v.tk) ? '1h' : '15m', price: p, lvl: v.lvl, stop: v.kind === 'stop' ? v.lvl : null, src: 'webull', hm: v.hm };
+      LK.live.push(z); LK.seen[id] = 1; fresh.push(z);
+    });
+    if (fresh.length) { fresh.slice(0, 3).forEach(lkToast); lkCards(SNAPS); if (LK.bars) lkMarks(); }
+  }
+  function lkPx() {
+    var E = etNow(), on = !/Sat|Sun/.test(E.wd) && E.m >= 240 && E.m < 1200;
+    getJSON('/api/site/lockin/px' + (LK.tk ? '?extra=' + encodeURIComponent(LK.tk) : '')).then(function (j) {
+      if (!j.success) { $('lkLiveT').textContent = on ? 'DELAYED' : 'AFTER HOURS'; $('lkLive').className = 'live off'; return; }
+      LK.px = Object.assign(LK.px, j.px); LK.pxT = j.t;
+      $('lkStrip').innerHTML = ['SPY', 'QQQ'].map(function (k) { return LK.px[k] ? '<span><b>' + k + '</b>' + LK.px[k].toFixed(2) + '</span>' : ''; }).join('');
+      $('lkLive').className = 'live' + (on ? '' : ' off'); $('lkLiveT').textContent = on ? 'WEBULL LIVE' : 'AFTER HOURS';
+      lkTick(); lkTouches(); lkCards(SNAPS);
+    }).catch(function () {});
+    clearTimeout(LK.ptimer); if (LK.open) LK.ptimer = setTimeout(lkPx, on ? 3000 : 30000);
+  }
+  function lkRender(S) {
+    if (!LK.open || !S) return;
+    var F = lkFeed(S);
+    if (LK.seen === null) { LK.seen = {}; F.forEach(function (z) { LK.seen[lkSigId(z)] = 1; }); }
+    else F.slice().reverse().forEach(function (z) { var id = lkSigId(z); if (!LK.seen[id]) { LK.seen[id] = 1; lkToast(z); } });
+    lkRight(S); lkCards(S); if (LK.bars) lkMarks();
+    var a = new Date(S.asof_ms || Date.now()); $('lkUpd').textContent = 'scan ' + a.toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit' }) + ' ET';
+    $('lkMkt').textContent = S.market_open ? 'MARKET OPEN' : 'MARKET CLOSED';
+    if (!LK.tk) { var p0 = (S.positions || [])[0], f0 = F[0]; if (p0) lkSelectPos(p0.name, false); else if (f0) lkSelectId(lkSigId(f0)); else lkLoad('QQQ', '15m'); lkRt('macro'); }
+  }
+  function lkPoll() { getJSON('/api/site/snapshot').then(function (j) { var S = mergeSnap(j.snapshot, lsGet('lap_snap')); if (S) { lsSet('lap_snap', S); renderSnap(S); } }).catch(function () {}); }
+  function lkOpen() {
+    LK.open = true; $('lk').hidden = false; document.body.style.overflow = 'hidden';
+    try { var el = $('lk'); if (el.requestFullscreen) el.requestFullscreen().catch(function () {}); } catch (e) {}
+    $('lkSound').setAttribute('aria-pressed', LK.sound); $('lkEma').setAttribute('aria-pressed', LK.ema);
+    var tick = function () { $('lkClock').textContent = new Date().toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' ET'; };
+    tick(); LK.clock = setInterval(tick, 1000); LK.timer = setInterval(lkPoll, 15000);
+    lkTfButtons(); if (SNAPS) lkRender(SNAPS); lkPoll(); lkPx();
+  }
+  function lkClose() {
+    LK.open = false; $('lk').hidden = true; document.body.style.overflow = ''; clearInterval(LK.timer); clearInterval(LK.clock); clearTimeout(LK.ptimer);
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+  }
+  function lkGaugeSVG(v, max, label, sub) {
+    v = v == null ? 0 : v; var f = Math.max(0, Math.min(1, v / max)), R = 62, cx = 80, cy = 78;
+    var a0 = Math.PI, a1 = Math.PI * (1 - f), x1 = cx + R * Math.cos(a0), y1 = cy - R * Math.sin(a0), x2 = cx + R * Math.cos(a1), y2 = cy - R * Math.sin(a1);
+    var col = label === 'MACRO INTENSITY' ? (v <= 1 ? '#36c08a' : v === 2 ? '#e0b04a' : '#e5604f') : (v >= 3 ? '#36c08a' : v === 2 ? '#e0b04a' : '#e5604f');
+    var ticks = ''; for (var i = 0; i <= max; i++) { var a = Math.PI * (1 - i / max); ticks += '<line x1="' + (cx + 70 * Math.cos(a)).toFixed(1) + '" y1="' + (cy - 70 * Math.sin(a)).toFixed(1) + '" x2="' + (cx + 76 * Math.cos(a)).toFixed(1) + '" y2="' + (cy - 76 * Math.sin(a)).toFixed(1) + '" stroke="#2a3548" stroke-width="2"/>'; }
+    return '<div class="gauge"><svg viewBox="0 0 160 96" width="100%" role="img" aria-label="' + esc(label) + ' ' + v + ' of ' + max + '">' +
+      '<path d="M18 78 A62 62 0 0 1 142 78" fill="none" stroke="#141d2c" stroke-width="12" stroke-linecap="round"/>' +
+      (f > 0 ? '<path d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' A62 62 0 0 1 ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="12" stroke-linecap="round"/>' : '') + ticks +
+      '<text x="80" y="72" text-anchor="middle" fill="#fff" font-size="26" font-weight="700" font-family="Inter">' + v + '<tspan fill="#7f8a9c" font-size="14">/' + max + '</tspan></text></svg>' +
+      '<div class="gl">' + esc(label) + '</div><div style="font-size:11px;color:#7f8a9c;margin-top:2px">' + esc(sub || '') + '</div></div>';
+  }
+  function lkTag(t) { var c = t.val > 0 ? 'p' : t.val < 0 ? 'n' : 'z'; return '<span class="tg ' + c + '" title="' + esc(t.state) + '">' + esc(t.label) + ' · ' + esc(t.state) + '</span>'; }
+  function lkScenery(N, C) {                                                   // per macro read: its state now and how many headlines / releases touch it
+    var K = {}, ord = ['RATES', 'INFL', 'GROWTH', 'CREDIT', 'RISK'], short = { RATES: 'Rates', INFL: 'Inflation', GROWTH: 'Growth', CREDIT: 'Credit', RISK: 'VIX / risk' };
+    N.concat(C).forEach(function (z) { (z.tags || []).forEach(function (t) { var k = K[t.key] || (K[t.key] = { n: 0, ev: 0, t: t }); if (z.date) k.ev++; else k.n++; }); });
+    return '<div class="scn">' + ord.map(function (k) {
+      var x = K[k], t = x && x.t, c = !t ? '' : t.val > 0 ? 'up' : t.val < 0 ? 'dn' : '';
+      return '<div title="' + esc(t ? t.state : 'no headline today') + '"><div class="l">' + short[k] + '</div><div class="v ' + c + '">' + (x ? x.n : 0) + '</div><div class="s">' + (t ? (t.val > 0 ? 'helping' : t.val < 0 ? 'against' : 'neutral') : 'quiet') + (x && x.ev ? ' · ' + x.ev + ' due' : '') + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function lkNews(z) {
+    return '<div class="nw"><div class="m"><span>' + esc(String(z.time).slice(5, 16).replace('T', ' ')) + '</span>' + (z.tk ? '<b>' + esc(z.tk) + '</b>' : '') + '<span>' + esc(z.source || '') + '</span></div>' +
+      (z.url ? '<a href="' + esc(z.url) + '" target="_blank" rel="noopener">' + esc(z.title) + '</a>' : '<span class="t">' + esc(z.title) + '</span>') + (z.tags || []).map(lkTag).join('') + '</div>';
+  }
+  function lkRight(S) {
+    var K = (S && S.lockin) || {}, G = K.gauge, h = '', N = K.news || [], C = K.calendar || [];
+    if (G) {
+      var p = G.parts || {};
+      h += '<div class="sec"><h4>Macro gauge · ' + esc(G.when || '') + '</h4><div class="gauges">' + lkGaugeSVG(G.grade, 4, 'MARKET GRADE', 'SPY ' + (p.spybull ? 'bull' : 'bear') + ' · VIX ' + (p.vixcalm ? 'calm' : 'up')) + lkGaugeSVG(G.inten, 4, 'MACRO INTENSITY', (G.macro || []).filter(function (m) { return !m.ok; }).length + ' of 4 risk reads on') + '</div>' +
+        '<div class="net"><span style="color:#7f8a9c;font-size:11px;letter-spacing:.14em">READS NET</span><b class="' + (G.net > 0 ? 'up' : G.net < 0 ? 'dn' : '') + '">' + (G.net > 0 ? '+' : '') + G.net + '</b><span style="color:#7f8a9c;font-size:12px">+' + G.plus + ' for / ' + G.minus + ' against</span></div>' +
+        (G.bottom ? '<div class="mix" style="color:#c4cbd7">' + esc(G.bottom) + '</div>' : '') + '</div>';
+    } else h += '<div class="sec"><h4>Macro gauge</h4><div class="empty2">The macro read rebuilds at the first scan of the day.</div></div>';
+    var T = N.filter(function (z) { return (z.tags || []).length; }), U = N.filter(function (z) { return !(z.tags || []).length; });
+    h += '<div class="sec"><h4>How the news moves the macro · headlines per read</h4>' + lkScenery(N, C) +
+      '<div style="margin-top:8px">' + (T.length ? T.map(lkNews).join('') : '<div class="empty2" style="padding:6px 0">No headline touches a macro read right now.</div>') + '</div>' +
+      (U.length ? '<details><summary>Other headlines (' + U.length + ')</summary>' + U.map(lkNews).join('') + '</details>' : '') + '</div>';
+    h += '<div class="sec"><h4>Coming up · which read it moves</h4>' + (C.length ? C.map(function (z) { return '<div class="nw"><div class="m"><b>' + esc(z.date.slice(5)) + ' ' + esc(z.time) + '</b> ET</div><span class="t">' + esc(z.title) + '</span>' + (z.tags || []).map(lkTag).join('') + '</div>'; }).join('') : '<div class="empty2" style="padding:0">No scheduled release in the next 10 days.</div>') + '</div>';
+    if (G) {
+      h += '<div class="sec"><h4>Reads, scored −2 to +2 · per-trade difference</h4>' + (G.reads || []).map(function (x) {
+        var c = x.val > 0 ? 'p' : x.val < 0 ? 'n' : 'z';
+        return '<div class="rd"><span class="bd ' + c + '">' + (x.val > 0 ? '+' : '') + x.val + '</span><span class="tx">' + esc(x.state) + '</span><span class="df ' + (x.d > 0 ? 'up' : 'dn') + '" title="2024-26: ' + x.d24 + '">' + (x.d > 0 ? '+' : '') + x.d.toFixed(2) + '</span></div>';
+      }).join('') + '</div>';
+      h += '<div class="sec"><h4>Macro regime</h4>' + (G.macro || []).map(function (m) { return '<div class="mrow"><i style="background:' + (m.ok ? '#36c08a' : '#e5604f') + '"></i><span>' + esc(m.text) + '</span></div>'; }).join('') +
+        (G.mixline ? '<div class="mix">' + esc(G.mixline) + '</div>' : '') + '</div>';
+      if ((G.books || []).length) h += '<div class="sec"><h4>The books in this regime · avg per trade</h4>' + G.books.map(function (b) { return '<div class="rd"><span class="tx"><b style="color:#e8ecf3">' + esc(b.title) + '</b><br><span style="color:#7f8a9c;font-size:11.5px">' + esc(b.desc) + '</span></span><span class="df ' + (b.val > 0 ? 'up' : 'dn') + '">' + (b.val > 0 ? '+' : '') + Number(b.val).toFixed(2) + '%</span></div>'; }).join('') + '</div>';
+    }
+    var E = K.earnings || [], F = K.filings || [];
+    if (E.length || F.length) h += '<div class="sec"><h4>Our universe · earnings and 8-Ks</h4>' + E.map(function (z) { return '<div class="mrow"><i style="background:#5b8def"></i><span><b>' + esc(z.tk) + '</b> reports ' + esc(z.when) + ' ' + esc(z.timing) + (z.book ? ' · ' + esc(z.book) : '') + '</span></div>'; }).join('') +
+      F.map(function (z) { return '<div class="mrow"><i style="background:' + (z.flag === 'bad' ? '#e5604f' : z.flag === 'good' ? '#36c08a' : '#7f8a9c') + '"></i><span>' + (z.url ? '<a href="' + esc(z.url) + '" target="_blank" rel="noopener" style="color:inherit"><b>' + esc(z.tk) + '</b> 8-K ' + esc(z.date) + ': ' + esc(z.what) + '</a>' : '<b>' + esc(z.tk) + '</b> 8-K ' + esc(z.date) + ': ' + esc(z.what)) + '</span></div>'; }).join('') + '</div>';
+    var keep = $('lkRight').scrollTop; $('lkRight').innerHTML = h; $('lkRight').scrollTop = keep;
+  }
+  $('lkGo').addEventListener('click', lkOpen); $('lkExit').addEventListener('click', lkClose);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && LK.open && !document.fullscreenElement) lkClose(); });
+  $('lkSound').addEventListener('click', function () { LK.sound = !LK.sound; this.setAttribute('aria-pressed', LK.sound); try { localStorage.setItem('lap_lk_sound', LK.sound ? '1' : '0'); } catch (e) {} if (LK.sound) lkBeep(); });
+  $('lkEma').addEventListener('click', function () { LK.ema = !LK.ema; this.setAttribute('aria-pressed', LK.ema); try { localStorage.setItem('lap_lk_ema', LK.ema ? '1' : '0'); } catch (e) {} lkEma(); });
+  $('lkTf').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || !LK.tk) return; lkLoad(LK.tk, b.dataset.tf, LK.selSig); });
+  $('lkTkf').addEventListener('submit', function (e) { e.preventDefault(); var t = $('lkTkIn').value.trim().toUpperCase(); if (t) { LK.sel = null; lkLoad(t, LK.tf, null); $('lkTkIn').value = ''; lkCards(SNAPS); } });
+  document.querySelector('#lk .rtabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) lkRt(b.dataset.rt); });
+  $('lkCards').addEventListener('click', function (e) {
+    var c = e.target.closest('.card'); if (!c) return;
+    if (c.dataset.id) lkSelectId(c.dataset.id); else if (c.dataset.pos) lkSelectPos(c.dataset.pos, false); else if (c.dataset.hm) lkSelectPos(c.dataset.hm, true);
+  });
+
   function boot() { if (!ST) ST = lsGet('lap_static'); var P0 = lsGet('lap_snap'); if (P0) { try { renderSnap(P0); } catch (e) {} } loadStatic(); loadSnap(); if (tab === 'charts') loadChart(); if (!booted) { booted = true; setInterval(loadSnap, 60000); } }
   tfButtons(); setTab(TITLES[t0] ? t0 : 'screener');
   fetchRetry('/api/check-auth').then(function (r) { if (r.ok) boot(); else showLogin(); }).catch(showLogin);
