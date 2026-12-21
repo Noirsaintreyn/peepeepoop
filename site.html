@@ -1143,7 +1143,7 @@ nav button[data-tab=lockin]::before{content:'';display:inline-block;width:6px;he
   function actCls(a) { return a === 'BUY' ? 'b' : a === 'SELL' ? 's' : a === 'TOUCH' ? 't' : a === 'STOPTOUCH' ? 's' : a === 'OPEN' ? 'h' : 'o'; }
   function actLbl(a) { return a === 'STOPTOUCH' ? 'STOP TOUCH' : a; }
   function sigLine(z) {
-    if (z.action === 'BUY') return (z.fg != null ? 'flip grade ' + z.fg + '/4' : z.tf + ' flip') + ((z.flags || []).length ? ' · ' + esc(z.flags.join(' · ')) : '') + (z.stop != null ? ' · stop ' + Number(z.stop).toFixed(2) : '');
+    if (z.action === 'BUY') return (z.fg != null ? 'flip grade ' + z.fg + '/' + (z.fgtop || 4) : z.tf + ' flip') + ((z.flags || []).length ? ' · ' + esc(z.flags.join(' · ')) : '') + (z.stop != null ? ' · stop ' + Number(z.stop).toFixed(2) : '');
     if (z.action === 'TOUCH') return 'touched the vector ' + (z.lvl != null ? Number(z.lvl).toFixed(2) : '') + ' · wait for the close';
     if (z.action === 'STOPTOUCH') return 'at its stop ' + (z.lvl != null ? Number(z.lvl).toFixed(2) : '') + ' · sells on a close below';
     if (z.action === 'SELL') return z.pnl != null ? '<span class="' + cls(z.pnl) + '">' + pct(z.pnl, 1) + '</span> on the trade' : 'vector exit';
@@ -1242,7 +1242,7 @@ nav button[data-tab=lockin]::before{content:'';display:inline-block;width:6px;he
     var h = '<div class="sec"><div class="fhead"><b>' + esc(z.tk) + '</b><span class="act ' + actCls(z.action) + '">' + actLbl(z.action) + '</span><span style="color:#7f8a9c">' + esc(z.tf || '') + ' · ' + esc((z.t || '').slice(0, 16)) + ' ET</span></div>' +
       ((z.flags || []).length ? '<div style="margin-top:8px">' + z.flags.map(function (f) { return '<span class="tg ' + (/Crowded/.test(f) ? 'n' : 'p') + '">' + esc(f) + '</span>'; }).join('') + '</div>' : '') + (extra || '') + '</div>';
     if ((z.kpi || []).length) h += '<div class="sec"><h4>The flip</h4><div class="kg">' + z.kpi.map(function (k) { return '<div><div class="l">' + esc(k[0]) + '</div><div class="v" style="color:' + esc(k[3] || '#e8ecf3') + '">' + esc(k[1]) + '</div><div class="s">' + esc(k[2] || '') + '</div></div>'; }).join('') + '</div></div>';
-    else if (z.fg != null) h += '<div class="sec"><h4>The flip</h4><div class="kg"><div><div class="l">Flip grade</div><div class="v">' + z.fg + '/4</div><div class="s">' + esc(z.parts || '') + '</div></div><div><div class="l">Flip reads net</div><div class="v ' + cls(z.net) + '">' + (z.net > 0 ? '+' : '') + z.net + '</div></div></div></div>';
+    else if (z.fg != null) h += '<div class="sec"><h4>The flip</h4><div class="kg"><div><div class="l">Flip grade</div><div class="v">' + z.fg + '/' + (z.fgtop || 4) + '</div><div class="s">' + esc(z.parts || '') + '</div></div><div><div class="l">Flip reads net</div><div class="v ' + cls(z.net) + '">' + (z.net > 0 ? '+' : '') + z.net + '</div></div></div></div>';
     var rl = function (L, ttl) { return L && L.length ? '<div class="sec"><h4>' + ttl + ' · difference per trade</h4>' + L.map(function (x) { var c = x.v > 0 ? 'p' : x.v < 0 ? 'n' : 'z'; return '<div class="rd"><span class="bd ' + c + '">' + (x.v > 0 ? '+' : '') + x.v + '</span><span class="tx">' + esc(x.s) + '</span><span class="df ' + (x.d > 0 ? 'up' : 'dn') + '">' + (x.d > 0 ? '+' : '') + Number(x.d).toFixed(2) + 'pp</span></div>'; }).join('') + '</div>' : ''; };
     h += rl(z.pros, 'For it') + rl(z.cons, 'Against it');
     [['story', 'Story'], ['risk', 'Risk'], ['good', 'Good end']].forEach(function (k) { if ((z[k[0]] || []).length) h += '<div class="sec"><h4>' + k[1] + '</h4>' + z[k[0]].map(function (t) { return '<p class="para">' + esc(t) + '</p>'; }).join('') + '</div>'; });
@@ -1367,6 +1367,7 @@ nav button[data-tab=lockin]::before{content:'';display:inline-block;width:6px;he
       }).join('') + '</div>';
       h += '<div class="sec"><h4>Macro regime</h4>' + (G.macro || []).map(function (m) { return '<div class="mrow"><i style="background:' + (m.ok ? '#36c08a' : '#e5604f') + '"></i><span>' + esc(m.text) + '</span></div>'; }).join('') +
         (G.mixline ? '<div class="mix">' + esc(G.mixline) + '</div>' : '') + '</div>';
+      if (G.breadth) h += '<div class="sec"><h4>Breadth</h4><div class="mrow"><span>' + esc(G.breadth.text) + '</span></div><div class="mix">' + esc(G.breadth.fwd) + '</div></div>';
       if ((G.books || []).length) h += '<div class="sec"><h4>The books in this regime · avg per trade</h4>' + G.books.map(function (b) { return '<div class="rd"><span class="tx"><b style="color:#e8ecf3">' + esc(b.title) + '</b><br><span style="color:#7f8a9c;font-size:11.5px">' + esc(b.desc) + '</span></span><span class="df ' + (b.val > 0 ? 'up' : 'dn') + '">' + (b.val > 0 ? '+' : '') + Number(b.val).toFixed(2) + '%</span></div>'; }).join('') + '</div>';
     }
     var E = K.earnings || [], F = K.filings || [];
