@@ -274,7 +274,7 @@ nav button[data-tab=lockin]::before{content:'';display:inline-block;width:6px;he
 <button data-tab="lockin">Lock-in</button>
 <button data-tab="analysis">Market Outlook</button>
 <button data-tab="screener">Screener</button>
-<button data-tab="ng">Neg Gamma</button>
+<button data-tab="ng">Expected Move</button>
 <button data-tab="small">Small Caps</button>
 <button data-tab="macro">Macro</button>
 <button data-tab="news">News &amp; Events</button>
@@ -326,7 +326,7 @@ nav button[data-tab=lockin]::before{content:'';display:inline-block;width:6px;he
 <div id="smWrap"><div class="empty">Loading…</div></div>
 </section>
 
-<!-- NEG GAMMA (Dec 17 2026: the options-model screener: NEG gamma, P/C volume, skew, charm) -->
+<!-- EXPECTED MOVE (Dec 22 2026: replaces the Neg Gamma tab; the flips posted to the expected-move channel) -->
 <section id="tab-ng" hidden><div id="ngWrap"><div class="empty">Loading…</div></div></section>
 
 <!-- MACRO (Dec 17 2026: the regime board: grade, market state, history charts) -->
@@ -473,7 +473,7 @@ nav button[data-tab=lockin]::before{content:'';display:inline-block;width:6px;he
   $('logoutBtn').addEventListener('click', function () { fetchRetry('/api/logout', { method: 'POST' }, 1).catch(function () {}).then(showLogin); });
 
   // ---------------------------------------------------------------- tabs
-  var TITLES = { lockin: ['Lock-in', 'The live terminal: chart, macro gauge, news against the macro, and every signal as it fires.'], screener: ['Screener', 'Vector flips on the names the options market is watching.'], analysis: ['Market Outlook', 'The 09:00 report: markets, macro, the calendar and our books, then the day\u2019s expected ranges.'], small: ['Small Caps', 'The sub-$5 daily-flip book from Discord: what it holds, how each position is doing, and every closed trade.'], ng: ['Neg Gamma', 'Options-model screener: dealer gamma, put/call volume, skew and charm on the options-ratio names, with the vector state.'], macro: ['Macro', 'Large-cap grade, market state and what history says for today\u2019s state.'], news: ['News & Events', 'Headlines for the names we hold or watch, 8-K filings, the economic calendar and earnings dates.'],
+  var TITLES = { lockin: ['Lock-in', 'The live terminal: chart, macro gauge, news against the macro, and every signal as it fires.'], screener: ['Screener', 'Vector flips on the names the options market is watching.'], analysis: ['Market Outlook', 'The 09:00 report: markets, macro, the calendar and our books, then the day\u2019s expected ranges.'], small: ['Small Caps', 'The sub-$5 daily-flip book from Discord: what it holds, how each position is doing, and every closed trade.'], ng: ['Expected Move', 'Vector flips whose forecast run to the vector exit is in the top fifth of the last 12 months: large caps 15m / 1h, sub-$5 1h / 4h / daily.'], macro: ['Macro', 'Large-cap grade, market state and what history says for today\u2019s state.'], news: ['News & Events', 'Headlines for the names we hold or watch, 8-K filings, the economic calendar and earnings dates.'],
     charts: ['Charts', 'Vector, THOD / TLOD and quantile bands, each on its own timeframe.'], history: ['History', 'Every live trade, at the rule’s fills.'], backtest: ['Backtest', 'The screener against the indexes, 2019 – 2026.'] };
   var tab = 'screener';
   function setTab(t) {
@@ -877,16 +877,12 @@ nav button[data-tab=lockin]::before{content:'';display:inline-block;width:6px;he
   function renderNG(S) {
     var el = $('ngWrap'); if (!el) return; var G = S && S.ng;
     if (!G) { el.innerHTML = '<div class="empty">Waiting for the screener\u2019s next update.</div>'; return; }
-    var N = G.names || [], fire = N.filter(function (z) { return z.tags15.length || z.tags1h.length; }), neg = N.filter(function (z) { return z.neg; });
-    var h = '<div style="display:flex;flex-direction:column;gap:20px"><div class="tiles">' + tile('Names', String(N.length), 'options-ratio universe') + tile('Negative gamma', String(neg.length), 'prior-close net dealer gamma < 0', neg.length ? 'up' : '') +
-      tile('Models firing', String(fire.length), '15m or 1h', fire.length ? 'gold' : '') + tile('VIX gate', G.gate ? (G.gate.blocked ? 'CLOSED' : 'OPEN') : '–', G.gate ? G.gate.line.replace(/^VIX gate (OPEN|CLOSED): /, '') : '', G.gate && G.gate.blocked ? 'dn' : 'up') + '</div>';
-    h += '<div class="panel"><div class="ptop"><h2>The screener</h2><span class="sub">Models firing first, then negative gamma. Updated ' + esc(G.asof) + ' ET</span></div><div class="scroll"><table style="min-width:820px"><thead><tr><th>Ticker</th><th class="r">Last</th><th class="r">Net gamma</th><th class="r">Options ratio</th><th>15m models</th><th>1h models</th><th>15m vector</th><th>1h vector</th></tr></thead><tbody>' +
-      N.map(function (z) { var t = function (L) { return L.length ? L.map(function (x) { return '<span class="tag gold">' + esc(x) + '</span>'; }).join('') : '<span class="sub">–</span>'; };
-        return '<tr' + (z.held ? ' class="held"' : '') + '><td><button class="tk" data-tk="' + esc(z.tk) + '">' + esc(z.tk) + '</button>' + (z.held ? ' <span class="sub">held</span>' : '') + '</td><td class="r">' + z.last.toFixed(2) + '</td><td class="r ' + (z.neg ? 'up' : '') + '">' + bn(z.gex) + '</td><td class="r">' + (z.ratio == null ? '–' : z.ratio.toFixed(1)) + '</td><td>' + t(z.tags15) + '</td><td>' + t(z.tags1h) + '</td><td>' + vb(z.state15) + '</td><td>' + vb(z.state1h) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
-    var SG = G.signals || [];
-    h += '<div class="panel"><div class="ptop"><h2>Signals, last 5 days</h2><span class="sub">Flips posted to the signal-model channel</span></div>' + (SG.length ? '<div class="scroll"><table style="min-width:560px"><thead><tr><th>When</th><th>Ticker</th><th>TF</th><th>Models</th><th class="r">Price</th><th>Held back by the VIX gate</th></tr></thead><tbody>' +
-      SG.map(function (z) { return '<tr><td>' + esc(z.time) + '</td><td>' + esc(z.tk) + '</td><td>' + esc(z.track) + '</td><td>' + esc(z.tags) + '</td><td class="r">' + (z.price ? z.price.toFixed(2) : '–') + '</td><td>' + esc(z.held_back || '') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">No signal-model posts logged yet (logging started Dec 17).</div>') + '</div>';
-    h += '<div class="panel"><h2 style="margin-bottom:10px">What the models mean</h2><p class="note" style="margin-top:0;font-size:14px;line-height:1.6;color:#c9c7c2"><b>NEG \u03b3</b>: prior-close net dealer gamma below zero with a 20-day options ratio of 2 or more; dealers hedge with the move, so breakouts can travel. <b>P/C VOL</b> and <b>P/C VOL z>1</b>: put/call volume in its top third, or a standard deviation above its one-year average. <b>SKEW</b> and <b>CHARM</b>: the name\u2019s option skew or dealer charm in the top third of its own year. The VIX gate holds back NEG, P/C z, SKEW and CHARM while the VIX is above its 20-day average.</p></div></div>';
+    var SG = (G.signals || []).filter(function (z) { return /expected move/i.test(z.tags || ''); }), lc = SG.filter(function (z) { return z.track === '15m' || z.track === '1h'; }).length;
+    var h = '<div style="display:flex;flex-direction:column;gap:20px"><div class="tiles">' + tile('Signals, 5 days', String(SG.length), 'top-fifth flips posted', SG.length ? 'gold' : '') +
+      tile('Large caps', String(lc), '15m / 1h') + tile('Sub-$5', String(SG.length - lc), '1h / 4h / daily') + '</div>';
+    h += '<div class="panel"><div class="ptop"><h2>Signals, last 5 days</h2><span class="sub">Flips posted to the expected-move channel</span></div>' + (SG.length ? '<div class="scroll"><table style="min-width:520px"><thead><tr><th>When</th><th>Ticker</th><th>TF</th><th>Forecast run</th><th class="r">Price</th></tr></thead><tbody>' +
+      SG.map(function (z) { return '<tr><td>' + esc(z.time) + '</td><td><button class="tk" data-tk="' + esc(z.tk) + '">' + esc(z.tk) + '</button></td><td>' + esc(z.track) + '</td><td>' + esc((z.tags || '').replace(/^Expected move\s*/i, '')) + '</td><td class="r">' + (z.price ? Number(z.price).toFixed(z.price < 5 ? 3 : 2) : '–') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">No expected-move signals yet (the channel switched over on Dec 23).</div>') + '</div>';
+    h += '<div class="panel"><h2 style="margin-bottom:10px">How it works</h2><p class="note" style="margin-top:0;font-size:14px;line-height:1.6;color:#c9c7c2">For every vector bull flip a ridge model forecasts the run to the vector exit (the highest high before the vector flips back bear) from the stock\u2019s daily state at the prior close (ATR, realized volatility, distance to the 20 / 50 / 200-day averages, recent returns, price, dollar volume) and the flip bar itself (range, volume, hour, distance to the level). It is refit every night on the flips that ended in the last 12 months. Only flips in the top fifth of that forecast are posted. Out of sample, top-fifth large-cap flips ran a median 3.0% vs 0.9% for the bottom fifth; sub-$5 4h flips 19.9% vs 3.8%, and 16% of them reached +100% vs 1%. It ranks how far a move runs, not whether the trade makes money.</p></div></div>';
     el.innerHTML = h;
   }
   function renderMacro(S) {
