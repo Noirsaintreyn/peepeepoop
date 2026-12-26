@@ -91,6 +91,8 @@ body,button,input,select,table,th,td{font-style:italic}
 .essay .lead{font-variant:small-caps;letter-spacing:.06em;color:var(--gold);font-size:19px;margin-right:6px}
 .dropcap::first-letter{float:left;font-size:64px;line-height:.82;padding:6px 10px 0 0;color:var(--gold)}
 .mkt-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;margin-top:22px}
+.pbtn{background:none;border:1px solid var(--gold);color:var(--gold);padding:3px 10px;font-size:12px;letter-spacing:.04em;border-radius:2px}.pbtn:disabled{opacity:.4}.pbtn.go{background:var(--gold);color:#0a0e1a}
+#propWrap input,#propWrap select{background:#0b0f17;color:var(--ink);border:1px solid rgba(201,162,39,.3);font:inherit;font-size:13px;padding:3px 6px;border-radius:2px}
 .mini{width:100%;border-collapse:collapse;font-size:15px}.mini td,.mini th{padding:6px 8px;border-top:1px solid var(--line-2)}.mini th{font-size:11px;padding:6px 8px}
 .mini td{color:#cfcbc2}.mini .mine{color:var(--gold)}
 .side-list{list-style:none;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.45;color:#cfcbc2}.side-list small{display:block;color:var(--muted);font-size:13px}
@@ -275,6 +277,7 @@ nav button[data-tab=lockin]::before{content:'';display:inline-block;width:6px;he
 <button data-tab="analysis">Market Outlook</button>
 <button data-tab="screener">Screener</button>
 <button data-tab="ng">Expected Move</button>
+<button data-tab="futures" id="navFutures" hidden>Futures</button>
 <button data-tab="small">Small Caps</button>
 <button data-tab="macro">Macro</button>
 <button data-tab="news">News &amp; Events</button>
@@ -327,6 +330,7 @@ nav button[data-tab=lockin]::before{content:'';display:inline-block;width:6px;he
 </section>
 
 <!-- EXPECTED MOVE (Dec 22 2026: replaces the Neg Gamma tab; the flips posted to the expected-move channel) -->
+<section id="tab-futures" hidden><div class="note-wrap" id="propWrap"><div class="empty">Loading…</div></div></section>
 <section id="tab-ng" hidden><div id="ngWrap"><div class="empty">Loading…</div></div></section>
 
 <!-- MACRO (Dec 17 2026: the regime board: grade, market state, history charts) -->
@@ -473,7 +477,7 @@ nav button[data-tab=lockin]::before{content:'';display:inline-block;width:6px;he
   $('logoutBtn').addEventListener('click', function () { fetchRetry('/api/logout', { method: 'POST' }, 1).catch(function () {}).then(showLogin); });
 
   // ---------------------------------------------------------------- tabs
-  var TITLES = { lockin: ['Lock-in', 'The live terminal: chart, macro gauge, news against the macro, and every signal as it fires.'], screener: ['Screener', 'Vector flips on the names the options market is watching.'], analysis: ['Market Outlook', 'The 09:00 report: markets, macro, the calendar and our books, then the day\u2019s expected ranges.'], small: ['Small Caps', 'The sub-$5 daily-flip book from Discord: what it holds, how each position is doing, and every closed trade.'], ng: ['Expected Move', 'Vector flips whose forecast run to the vector exit is in the top fifth of the last 12 months: large caps 15m / 1h, sub-$5 1h / 4h / daily.'], macro: ['Macro', 'Large-cap grade, market state and what history says for today\u2019s state.'], news: ['News & Events', 'Headlines for the names we hold or watch, 8-K filings, the economic calendar and earnings dates.'],
+  var TITLES = { futures: ['Futures', 'NQ prop algo: live signals, one click to send the order to your prop accounts.'], lockin: ['Lock-in', 'The live terminal: chart, macro gauge, news against the macro, and every signal as it fires.'], screener: ['Screener', 'Vector flips on the names the options market is watching.'], analysis: ['Market Outlook', 'The 09:00 report: markets, macro, the calendar and our books, then the day\u2019s expected ranges.'], small: ['Small Caps', 'The sub-$5 daily-flip book from Discord: what it holds, how each position is doing, and every closed trade.'], ng: ['Expected Move', 'Vector flips whose forecast run to the vector exit is in the top fifth of the last 12 months: large caps 15m / 1h, sub-$5 1h / 4h / daily.'], macro: ['Macro', 'Large-cap grade, market state and what history says for today\u2019s state.'], news: ['News & Events', 'Headlines for the names we hold or watch, 8-K filings, the economic calendar and earnings dates.'],
     charts: ['Charts', 'Vector, THOD / TLOD and quantile bands, each on its own timeframe.'], history: ['History', 'Every live trade, at the rule’s fills.'], backtest: ['Backtest', 'The screener against the indexes, 2019 – 2026.'] };
   var tab = 'screener';
   function setTab(t) {
@@ -485,6 +489,7 @@ nav button[data-tab=lockin]::before{content:'';display:inline-block;width:6px;he
     if (t === 'backtest') drawStatic();
     if (t === 'small') renderSmall(SNAPS);
     if (t === 'ng') renderNG(SNAPS);
+    if (t === 'futures') loadProp();
     if (t === 'macro') renderMacro(SNAPS);
     if (t === 'news') renderNews(SNAPS);
     if (t === 'history') drawHist();
@@ -1383,7 +1388,42 @@ nav button[data-tab=lockin]::before{content:'';display:inline-block;width:6px;he
     if (c.dataset.id) lkSelectId(c.dataset.id); else if (c.dataset.pos) lkSelectPos(c.dataset.pos, false); else if (c.dataset.hm) lkSelectPos(c.dataset.hm, true);
   });
 
-  function boot() { if (!ST) ST = lsGet('lap_static'); var P0 = lsGet('lap_snap'); if (P0) { try { renderSnap(P0); } catch (e) {} } loadStatic(); loadSnap(); if (tab === 'charts') loadChart(); if (!booted) { booted = true; setInterval(loadSnap, 60000); } }
+  // ---------------------------------------------------------------- futures: NQ prop engine (backend prop_live.py), admin logins only
+  var PROP = null;
+  var pnum = function (v, d) { return v == null || isNaN(v) ? '–' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d }); };
+  var ptbl = function (head, rows) { return '<div class="scroll"><table class="mini"><thead><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'; };
+  function propPost(u, body) { return fetchRetry(u, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'lap' }, body: JSON.stringify(body || {}) }, 1).then(function (r) { return r.json(); }); }
+  function loadProp() {
+    fetchRetry('/api/prop/state', null, 2).then(function (r) { return (r.status === 401 || r.status === 403) ? null : r.json(); }).then(function (d) {
+      $('navFutures').hidden = !(d && d.success);
+      if (!d || !d.success) { if (tab === 'futures') $('propWrap').innerHTML = '<div class="empty">The futures panel is for the admin login only.</div>'; return; }
+      PROP = d; renderProp();
+    }).catch(function () {});
+  }
+  function renderProp() {
+    var d = PROP, el = $('propWrap'); if (!d) return;
+    if (el.contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON') return;
+    var st = d.settings || {}, sig = d.signals || [], pend = sig.filter(function (x) { return x.status === 'pending'; }), recent = sig.slice(-10).reverse(), p = d.position, h = '';
+    var side = function (v) { return v > 0 ? '<b class="up">LONG</b>' : '<b class="dn">SHORT</b>'; };
+    h += '<div class="essay"><h3>Live signals</h3><p class="sub">' + (d.live ? '<b class="up">LIVE</b> · a confirm sends the order to TradersPost, which routes it to your Tradovate accounts' : '<b>DRY RUN</b> · confirms are logged and nothing is sent (go live with PROP_LIVE=1 and TRADERSPOST_WEBHOOK_URL on Render)') +
+      ' · contract ' + esc(d.contract_now || '') + ' · last bar ' + esc(d.last_bar || 'none yet') + ' · ' + (d.n_bars || 0) + ' bars' + (d.feed_token_set ? '' : ' · <b class="dn">PROP_FEED_TOKEN not set, so no live bars</b>') + '</p>';
+    if (pend.length) h += ptbl(['Signal', 'Model', 'Side', 'MNQ', 'Price', 'Stop', 'Why', ''], pend.map(function (x) { return [esc(x.kind), esc(x.model), side(x.side), x.qty, pnum(x.ref), x.stop ? pnum(x.stop) : '–', esc(x.why),
+      '<button class="pbtn go" data-id="' + x.id + '" data-a="confirm">' + (x.kind === 'exit' ? 'Exit now' : 'Confirm') + '</button> <button class="pbtn" data-id="' + x.id + '" data-a="skip">Skip</button>']; }));
+    else h += '<p class="sub">No pending signals. Live models: month-end after the London fix, month-end before the fix, and turn of the month (first 3 sessions, longs only), all on NQ 15m vector flips. An entry not confirmed within 20 minutes expires.</p>';
+    h += '<p class="sub" style="margin-top:14px">Position: ' + (p ? esc(p.model) + ' ' + (p.side > 0 ? 'long ' : 'short ') + p.qty + ' MNQ from ' + pnum(p.ref) + (p.stop ? ', stop ' + pnum(p.stop) : '') : 'flat') + ' &nbsp; <button class="pbtn" id="propFlat">Flatten all</button></p></div>';
+    h += '<div class="essay"><h3>Account</h3><p class="sub">Phase <select id="propPhase"><option value="eval">eval</option><option value="funded">funded</option></select> &nbsp;P&amp;L <input id="propBal" size="7" value="' + (st.balance || 0) + '"> &nbsp;floor <input id="propFloor" size="7" value="' + (st.floor != null ? st.floor : -2000) +
+      '"> &nbsp;contract <input id="propCt" size="9" placeholder="auto" value="' + esc(st.contract || '') + '"> &nbsp;<label><input type="checkbox" id="propAF"' + (st.auto_flat !== false ? ' checked' : '') + '> 15:55 auto-flat</label> &nbsp;<button class="pbtn" id="propSave">Save</button> <span id="propMsg" class="sub"></span></p>' +
+      '<p class="sub">Eval sizing de-risks as the P&amp;L nears the floor, like the backtest. Contract blank = automatic quarterly roll. Orders carry a stop at the 15m vector level minus one 15m ATR.</p></div>';
+    if (recent.length) h += '<div class="essay"><h3>Log</h3>' + ptbl(['Time', 'Signal', 'Model', 'Side', 'MNQ', 'Status'], recent.map(function (x) { return [esc((x.created || '').slice(5, 16).replace('T', ' ')), esc(x.kind), esc(x.model || ''), x.side > 0 ? 'long' : (x.side < 0 ? 'short' : ''), x.qty || '', esc(x.status) + (x.status === 'failed' && x.msg ? '<br><span class="dn">' + esc(String(x.msg).slice(0, 80)) + '</span>' : '')]; })) + '</div>';
+    el.innerHTML = h; $('propPhase').value = st.phase || 'eval';
+    var say = function (r) { setTimeout(function () { if ($('propMsg')) $('propMsg').textContent = (r && (r.message || r.error)) || ''; }, 300); };
+    el.querySelectorAll('.pbtn[data-id]').forEach(function (b) { b.onclick = function () { b.disabled = true; propPost('/api/prop/act', { id: b.dataset.id, action: b.dataset.a }).then(function (r) { loadProp(); say(r); }); }; });
+    $('propFlat').onclick = function () { if (!window.confirm('Send a flatten (exit everything) order now?')) return; propPost('/api/prop/flatten').then(function (r) { loadProp(); say(r); }); };
+    $('propSave').onclick = function () { propPost('/api/prop/settings', { phase: $('propPhase').value, balance: $('propBal').value, floor: $('propFloor').value, contract: $('propCt').value, auto_flat: $('propAF').checked }).then(function (r) { if (document.activeElement) document.activeElement.blur(); loadProp(); say(r.success ? { message: 'saved' } : r); }); };
+  }
+  setInterval(function () { if (tab === 'futures') loadProp(); }, 10000);
+
+  function boot() { if (!ST) ST = lsGet('lap_static'); var P0 = lsGet('lap_snap'); if (P0) { try { renderSnap(P0); } catch (e) {} } loadStatic(); loadSnap(); loadProp(); if (tab === 'charts') loadChart(); if (!booted) { booted = true; setInterval(loadSnap, 60000); } }
   tfButtons(); setTab(TITLES[t0] ? t0 : 'screener');
   fetchRetry('/api/check-auth').then(function (r) { if (r.ok) boot(); else showLogin(); }).catch(showLogin);
 })();
